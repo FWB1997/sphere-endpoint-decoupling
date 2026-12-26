@@ -1,0 +1,2137 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Sbb}{\mathbb{S}}
+\newcommand{\Pbb}{\mathbb{P}}
+\newcommand{\Ebb}{\mathbb{E}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\DD}{\mathcal{D}}
+\newcommand{\GG}{\mathcal{G}}
+\newcommand{\CC}{\mathcal{C}}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\wh}{\widehat}
+
+\title[Near-Sharp Endpoint $\ell^2 L^4$ Decoupling for $\Sbb^2$]{Near-Sharp Endpoint $\ell^2 L^4$ Decoupling for the Two-Sphere via Three-Dimensional Variational Reflections and Radial Self-Bootstrapping}
+
+\author{FWB1997}
+
+\thanks{This research was conducted in collaboration with \texttt{Gemini 4 Neon} under human problem direction, mathematical guidance, and adversarial review. All combinatorial, geometric, entropy-comparison, and bootstrap arguments in Tier~1 (Table~\ref{tab:verification}) have been machine-verified in Lean~4.36.0 with Mathlib4.}
+
+\subjclass[2020]{42B20, 42B25, 42B37}
+\keywords{Decoupling inequalities, two-sphere, endpoint estimates, Shannon entropy, variational reflections, Lean formalization}
+
+\begin{document}
+
+\begin{abstract}
+We establish near-sharp endpoint $\ell^2 L^4(\R^3)$ decoupling estimates for the unit two-sphere $\Sbb^2$ and, by affine invariance, for arbitrary nondegenerate ellipsoids in $\R^3$. Whereas a naive reduction to the truncated paraboloid $\Pbb^2$ via local osculating approximations incurs super-polylogarithmic losses of order $\exp(c(\log\log(1/\delta))^2)$, we combine a three-dimensional variational reflection argument on spherical caps with a radial self-bootstrapping mechanism that shrinks the frequency scale logarithmically at each step. On any chordal cap of radius $\rho_0 \le \min(1/4, (6\sqrt{1+\log(\#I)})^{-1})$, we prove a sharp Shannon-entropy decoupling bound with explicit constant $2248 A^2 M^2$. Iterating this cap estimate directly on $\Sbb^2$ yields an iterated-logarithm product bound up to the stopping depth $L^*(1/\delta)$, an elementary three-step bound of order $(\log(1/\delta))^{1/4}(\log\log(1/\delta))^{1/4}(\log\log\log(1/\delta))^{3/4}$, and for every integer $r \ge 1$ and $\varepsilon > 0$ a bound matching the optimal $(\log(1/\delta))^{1/4}$ lower bound up to arbitrarily deep iterated-logarithmic factors. We also prove three structural obstructions showing why global reflection arguments fail on the full sphere, why anisotropic linear perturbations fail in general, and why the cap-radius threshold $\rho_0 \asymp (\log N)^{-1/2}$ is tight. The combinatorial, geometric, and bootstrapping core is machine-verified in Lean~4.36.0.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Background and positioning}
+The $\ell^2 L^p$ decoupling theory for hypersurfaces with nonvanishing Gaussian curvature, inaugurated by Bourgain~\cite{Bourgain1993} and brought to its sharp $\delta^{-\varepsilon}$ form by Bourgain and Demeter~\cite{BourgainDemeter2015} (see also the monograph~\cite{Demeter2020} and the harmonic analysis background in~\cite{Stein1993}), has become a central pillar of modern Fourier analysis. For the truncated two-dimensional paraboloid $\Pbb^2 \subset \R^3$ and the two-sphere $\Sbb^2 \subset \R^3$, the critical Bourgain--Demeter exponent is $p_c = 4$, where the classical theorem yields the decoupling constant $D(\delta) \lesssim_\varepsilon \delta^{-\varepsilon}$ for every $\varepsilon > 0$.
+
+Determining the precise subpolynomial growth of the endpoint $\ell^2 L^4$ decoupling constant as $\delta \to 0^+$ has attracted intense recent activity. For the truncated paraboloid $\Pbb^2$, sharp logarithmic bounds of the optimal order $(\log(1/\delta))^{1/4}$ have recently been established through variational and reflection methods in the works of Du~\cite{Du2026a,Du2026b}, Lai--Xu~\cite{LaiXu2026} (\texttt{arXiv:2612.26385}), and Oliveira--Ramos~\cite{OliveiraRamos2026} (\texttt{arXiv:2612.38022}). These arguments exploit the exact parabolic scaling symmetry and additive quadratic structure of $\Pbb^2$, which allow global reflections in frequency space to preserve the underlying hypersurface and reduce $L^4$ estimates to Shannon-entropy comparisons.
+
+For the unit two-sphere $\Sbb^2$, however, global parabolic rescaling is unavailable, and the spherical geometry introduces both curvature dispersion and antipodal interactions (familiar already from Foschi's sharp $L^4$ Fourier restriction theory on $\Sbb^2$~\cite{Foschi2015}). A natural first attempt is to reduce $\Sbb^2$ to $\Pbb^2$ via local quadratic approximation and a Pramanik--Seeger-style scale induction~\cite{PramanikSeeger2007}: on a spherical cap of angular radius $\rho$, the quartic discrepancy $|\sqrt{1-|x'|^2} - (1 - \frac{1}{2}|x'|^2)| \asymp \rho^4$ lies inside the $\delta^2$-neighborhood of $\Sbb^2$ only when $\rho \lesssim \delta^{1/2}$. Passing to osculating paraboloids at radius $\delta^{1/2}$ and invoking the sharp $(\log(1/\delta))^{1/4}$ bound for $\Pbb^2$ reduces the $\delta$-cap problem on $\Sbb^2$ to a coarse cap scale $\delta_1 \asymp \delta^{1/2}$. Iterating this square-root scale reduction $K \asymp \log\log(1/\delta)$ times down to $O(1)$ scale multiplies factors of order $C(2^{-j}\log(1/\delta))^{1/4}$ over $0 \le j < K$, whose product is
+\[
+  \prod_{j=0}^{K-1} C\bigl(2^{-j}\log(1/\delta)\bigr)^{1/4}
+  \;\asymp\;
+  \exp\!\bigl(c(\log\log(1/\delta))^2\bigr),
+\]
+which is super-polylogarithmic and strictly worse than every power of $\log(1/\delta)$.
+
+The goal of this paper is to break through this super-polylogarithmic barrier directly on $\Sbb^2$, without reducing $\Sbb^2$ to $\Pbb^2$ at power-law scales. Our approach combines two ingredients:
+\begin{enumerate}
+  \item a three-dimensional variational reflection inequality with a convergent binomial power-series \emph{radial self-bootstrapping} mechanism proved directly on spherical caps $\Omega_{\rho_0}(e_3)$ of slowly decaying radius $\rho_0 \asymp (\log(1/\delta))^{-1/2}$, yielding a sharp Shannon-entropy bound (Theorem~\ref{thm:cap-entropy}) with explicit constant $2248 A^2 M^2$; and
+  \item a constant-$1$ coarse-scale decoupling step that nests fine $(\delta,A)$-slabs inside coarse $(\rho_0,A)$-slabs directly on $\Sbb^2$ for all $A \ge 4$, advancing the inverse cap scale $N = \delta^{-1}$ logarithmically ($N \mapsto 6\sqrt{1 + 2\log(4N)}$) at every step rather than by a power law ($N \mapsto N^{1/2}$).
+\end{enumerate}
+This collapses the iteration depth from $\log\log(1/\delta)$ to the iterated-logarithm depth $L^*(1/\delta)$, yielding near-sharp endpoint estimates that match the optimal $(\log(1/\delta))^{1/4}$ lower bound up to arbitrarily deep iterated logarithms.
+
+\subsection{Definitions and notation}
+For $x \in \Sbb^2$, a cap-scale parameter $\delta \in (0, 1/2)$, and an aperture parameter $A > 0$, we define the \emph{spherical $(\delta,A)$-slab} centered at $x$ by
+\begin{equation}\label{eq:def-slab}
+  \mathcal{S}_{\delta,A}(x)
+  := \bigl\{ \xi \in \R^3 : \bigl||\xi|^2 - 1\bigr| \le A\delta^2,\; |\xi - x| \le \tfrac{A}{2}\delta \bigr\}.
+\end{equation}
+Note that $\mathcal{S}_{\delta,A}(x)$ has tangential radius $\frac{A}{2}\delta$ and radial thickness $\asymp A\delta^2$, matching the unit curvature of $\Sbb^2$, and is monotone nondecreasing in $A$: if $0 < A \le A'$, then $\mathcal{S}_{\delta,A}(x) \subset \mathcal{S}_{\delta,A'}(x)$. Rescaling frequency space isotropically by $N := \delta^{-1} > 2$ maps $\mathcal{S}_{\delta,A}(x)$ onto the dilated spherical cap-slab
+\begin{equation}\label{eq:def-dilated-slab}
+  \CC_A(b) := \bigl\{ \zeta \in \R^3 : \bigl||\zeta|^2 - N^2\bigr| \le A,\; |\zeta - b| \le \tfrac{A}{2} \bigr\},
+  \qquad b = N x \in N\Sbb^2.
+\end{equation}
+Given a center $y_0 \in \Sbb^2$ and radius $\rho > 0$, we define the \emph{chordal cap}
+\begin{equation}\label{eq:def-cap}
+  \Omega_\rho(y_0) := \{ x \in \Sbb^2 : |x - y_0| \le \rho \}.
+\end{equation}
+
+\begin{definition}[Global and cap-localized $\ell^2 L^4$ decoupling constants]\label{def:decoupling-constants}
+Let $\delta \in (0, 1/2)$ and $A > 0$. The global $\ell^2 L^4$ decoupling constant $D_{\Sbb^2}(\delta,A)$ is the infimum of all constants $D \ge 1$ such that for every finite $\delta$-separated subset $\Lambda \subset \Sbb^2$ (meaning $|x - x'| \ge \delta$ for all distinct $x,x' \in \Lambda$) and every family of functions $\{f_x\}_{x \in \Lambda} \subset L^4(\R^3)$ satisfying $\supp \wh{f}_x \subset \mathcal{S}_{\delta,A}(x)$,
+\begin{equation}\label{eq:def-Dsphere}
+  \Bigl\| \sum_{x \in \Lambda} f_x \Bigr\|_{L^4(\R^3)}
+  \le D \Bigl( \sum_{x \in \Lambda} \|f_x\|_{L^4(\R^3)}^2 \Bigr)^{1/2}.
+\end{equation}
+Similarly, for any $\rho \in (0, 2]$, the cap-localized decoupling constant $D_{\mathrm{cap}}(\rho,\delta,A)$ is the infimum of all constants $D \ge 1$ for which \eqref{eq:def-Dsphere} holds whenever $\Lambda \subset \Omega_\rho(y_0)$ for some (equivalently, by rotational invariance of $\Sbb^2$, for $y_0 = e_3$) center $y_0 \in \Sbb^2$.
+\end{definition}
+
+By monotonicity of $\mathcal{S}_{\delta,A}(x)$ in $A$, both $D_{\Sbb^2}(\delta,A)$ and $D_{\mathrm{cap}}(\rho,\delta,A)$ are nondecreasing in $A$. To state our iterated bounds cleanly, define the nonnegative iterated logarithms recursively by $\log^{(0)}(t) := t$ and
+\[
+  \log^{(j+1)}(t) := \log\bigl(1 + \log^{(j)}(t)\bigr) \qquad (j \ge 0,\; t \ge 1).
+\]
+Given a stopping threshold $N_{\mathrm{stop}} \ge e$, let $L^*(t; N_{\mathrm{stop}}) := \min\{ k \in \N : \log^{(k)}(t) \le N_{\mathrm{stop}} \}$, and write $L^*(1/\delta)$ when the threshold $N_{\mathrm{stop}}(A)$ from Theorem~\ref{thm:main-sphere} is understood.
+
+\subsection{Main results}
+Our first main theorem gives the near-sharp endpoint upper bounds, the matching lower bound, and the extension to ellipsoids.
+
+\begin{theorem}[Near-sharp endpoint $\ell^2 L^4$ decoupling for $\Sbb^2$ and ellipsoids]\label{thm:main-sphere}
+Let $\delta \in (0, 1/2)$ and $A > 0$.
+\begin{enumerate}
+  \item[\textnormal{(a)}] \emph{Upper bounds.} Fix $A \ge 4$. There exist explicit constants $C_0(A), C_1(A) \ge 1$ and an explicit stopping threshold $N_{\mathrm{stop}}(A) := \max(e^{75},\, 144 A^2 \log(64 A^2))$ such that the following hold:
+  \begin{enumerate}
+    \item[\textnormal{(i)}] \emph{Iterated $L^*$ product bound:}
+    \begin{equation}\label{eq:main-iterated}
+      D_{\Sbb^2}(\delta,A)
+      \le C_0(A) \prod_{j=1}^{L^*(1/\delta)} \Bigl( C_1(A)\bigl(1 + \log^{(j)}(1/\delta)\bigr)^{1/4} \Bigr),
+    \end{equation}
+    where $L^*(1/\delta) := L^*(1/\delta; N_{\mathrm{stop}}(A))$.
+    \item[\textnormal{(ii)}] \emph{Elementary three-step bound:} Without invoking any $\delta^{-\varepsilon}$ decoupling input,
+    \begin{equation}\label{eq:main-3step}
+      D_{\Sbb^2}(\delta,A)
+      \le C_{\mathrm{elem}}(A)\bigl(1 + \log(1/\delta)\bigr)^{1/4}
+      \bigl(1 + \log^{(2)}(1/\delta)\bigr)^{1/4}
+      \bigl(1 + \log^{(3)}(1/\delta)\bigr)^{3/4}.
+    \end{equation}
+    \item[\textnormal{(iii)}] \emph{Arbitrary depth-$r$ bound:} For every integer $r \ge 1$ and every $\varepsilon > 0$, there exist constants $C(A,r,\varepsilon)$ and $C'(A,r,\varepsilon)$ such that
+    \begin{align}
+      D_{\Sbb^2}(\delta,A)
+      &\le C(A,r,\varepsilon)\Bigl(\prod_{j=1}^{r}\bigl(1 + \log^{(j)}(1/\delta)\bigr)^{1/4}\Bigr)
+      \bigl(1 + \log^{(r+1)}(1/\delta)\bigr)^{1/4 + \varepsilon}, \label{eq:main-depth-r} \\
+      D_{\Sbb^2}(\delta,A)
+      &\le C'(A,r,\varepsilon)\Bigl(\prod_{j=1}^{r-1}\bigl(1 + \log^{(j)}(1/\delta)\bigr)^{1/4}\Bigr)
+      \bigl(1 + \log^{(r)}(1/\delta)\bigr)^{1/4 + \varepsilon}, \label{eq:main-depth-r-compact}
+    \end{align}
+    with the empty product in \eqref{eq:main-depth-r-compact} equal to $1$ when $r = 1$.
+  \end{enumerate}
+  Moreover, for all $A \in (0,4)$, every bound \eqref{eq:main-iterated}--\eqref{eq:main-depth-r-compact} holds monotonically via $D_{\Sbb^2}(\delta,A) \le D_{\Sbb^2}(\delta,4)$.
+
+  \item[\textnormal{(b)}] \emph{Matching lower bound.} There exists an absolute constant $c_0 > 0$ such that for all $\delta \in (0, 1/2)$ and $A \ge 1$,
+  \begin{equation}\label{eq:main-lower}
+    D_{\Sbb^2}(\delta,A) \ge c_0 \bigl(1 + \log(1/\delta)\bigr)^{1/4}.
+  \end{equation}
+
+  \item[\textnormal{(c)}] \emph{Affine invariance to ellipsoids.} Let $Q \in \R^{3 \times 3}$ be symmetric positive definite and let $\mathcal{E}_Q := \{ \xi \in \R^3 : \langle Q\xi, \xi \rangle = 1 \}$ be the associated ellipsoid. For $Q^{1/2}$-separated center sets $\Lambda \subset \mathcal{E}_Q$ (meaning $|Q^{1/2}(y - y')| \ge \delta$ for distinct $y,y' \in \Lambda$) equipped with the affine slabs $\mathcal{S}_{\delta,A}^{Q}(y) := Q^{-1/2}\mathcal{S}_{\delta,A}(Q^{1/2}y)$, the corresponding $\ell^2 L^4$ decoupling constant $D_{\mathcal{E}_Q}(\delta,A)$ equals $D_{\Sbb^2}(\delta,A)$ identically; for Euclidean $\delta$-separated centers and Euclidean slabs around $\mathcal{E}_Q$, it obeys \eqref{eq:main-iterated}--\eqref{eq:main-lower} up to constants depending only on the condition number $\kappa(Q)$.
+\end{enumerate}
+\end{theorem}
+
+The engine driving Theorem~\ref{thm:main-sphere} is a sharp, fully explicit Shannon-entropy decoupling estimate on localized spherical caps at the dilated scale $N = \delta^{-1}$. Given a finite index set $I$ and functions $\{f_i\}_{i \in I} \subset L^4(\R^3)$ with $\sum_{i \in I} \|f_i\|_{L^4(\R^3)}^2 > 0$, define the $L^4$-energy probability vector $q = (q_i)_{i \in I}$ and its Shannon entropy $\HH(q)$ by
+\begin{equation}\label{eq:def-entropy}
+  q_i := \frac{\|f_i\|_{L^4(\R^3)}^2}{\sum_{j \in I} \|f_j\|_{L^4(\R^3)}^2},
+  \qquad
+  \HH(q) := -\sum_{i \in I} q_i \log q_i.
+\end{equation}
+
+\begin{theorem}[Sharp cap-level Shannon-entropy decoupling]\label{thm:cap-entropy}
+Let $N > 0$, $A \ge 1$, $M \ge 1$, and $0 < \rho_0 \le 1/4$. Let $I$ be a finite nonempty index set, let $\{b_i\}_{i \in I} \subset N\Omega_{\rho_0}(e_3)$ be a family of centers on $N\Sbb^2$ obeying the closed-ball packing bound
+\begin{equation}\label{eq:intro-pack-bound}
+  \#\bigl\{i \in I : |b_i - y| \le 64A\bigr\} \le M \qquad \text{for all } y \in \R^3,
+\end{equation}
+and let $\{f_i\}_{i \in I} \subset L^4(\R^3)$ satisfy $\supp \wh{f}_i \subset \CC_A(b_i)$ for all $i \in I$ with $\sum_{i \in I} \|f_i\|_{L^4(\R^3)}^2 > 0$. Whenever the cap radius obeys
+\begin{equation}\label{eq:cap-radius-condition}
+  \rho_0 \le \min\!\left(\frac{1}{4},\; \frac{1}{6\sqrt{1 + \log(\#I)}}\right),
+\end{equation}
+one has the sharp Shannon-entropy estimate
+\begin{equation}\label{eq:cap-entropy-bound}
+  \Bigl\| \sum_{i \in I} f_i \Bigr\|_{L^4(\R^3)}^4
+  \le 2248 A^2 M^2 \bigl(1 + \HH(q)\bigr)
+  \Bigl( \sum_{i \in I} \|f_i\|_{L^4(\R^3)}^2 \Bigr)^2.
+\end{equation}
+\end{theorem}
+
+Since $\HH(q) \le \log(\#I)$ by Jensen's inequality and every $\delta$-separated set $\Lambda \subset \Omega_{\rho_0}(e_3)$ dilates to a $1$-separated set $N\Lambda \subset N\Omega_{\rho_0}(e_3)$ satisfying $\#I \le (4N)^2 = 16N^2$ and~\eqref{eq:intro-pack-bound} with $M_A = (128A+1)^3$, Theorem~\ref{thm:cap-entropy} immediately yields $D_{\mathrm{cap}}(\rho_0,\delta,A) \le C_2(A)(1 + \log(1/\delta))^{1/4}$ at the threshold radius $\rho_0 = (6\sqrt{1 + 2\log(4N)})^{-1} \asymp (\log(1/\delta))^{-1/2}$, which feeds directly into the constant-$1$ coarse-scale iteration of Section~\ref{sec:proof-main}.
+
+A natural question is whether the cap restriction \eqref{eq:cap-radius-condition} is merely an artifact of our proof or reflects genuine geometric obstructions to three-dimensional variational reflections on $\Sbb^2$. Our third theorem establishes three quantitative obstructions demonstrating that global reflection inequalities fail on $\Sbb^2$, that linear anisotropic deformations cannot rescue them, and that the threshold $\rho_0 \asymp (\log N)^{-1/2}$ is analytically tight.
+
+\begin{theorem}[Structural obstructions to global reflections and sharpness of $\rho_0$]\label{thm:obstructions}
+Let $\DD F$ denote the three-dimensional variational reflection defect functional defined in Section~\ref{sec:variational}, and let $I_x(a,b), I_y(a,b)$ be the normalized directional reflection functionals evaluated on the centered anisotropic Gaussian density $p_{a,b}(x,y) = \frac{2\sqrt{ab}}{\pi}\exp(-2(ax^2 + by^2))$ ($a,b > 0$) in~\eqref{eq:Ix-Iy-def}.
+\begin{enumerate}
+  \item[\textnormal{(a)}] \emph{Local anisotropy identity.} For all $a,b > 0$, one has the exact conservation identity
+  \begin{equation}\label{eq:anisotropy-identity}
+    a I_x(a,b) + b I_y(a,b) \equiv 0.
+  \end{equation}
+  Consequently, for any fixed anisotropy parameter $\alpha > 1$, the weighted linear combination $I_v(a,b) := I_x(a,b) + \alpha^{-1} I_y(a,b)$ satisfies
+  \begin{equation}\label{eq:anisotropy-negativity}
+    I_v(a,b) = I_x(a,b)\!\left(1 - \frac{a/b}{\alpha}\right) < 0
+    \qquad \text{whenever } 1 < \frac{a}{b} < \alpha.
+  \end{equation}
+  In particular, no constant-coefficient linear perturbation of the reflection weights can restore global nonnegativity across anisotropic Gaussian densities unless its pullback metric is conformal to the second fundamental form.
+
+  \item[\textnormal{(b)}] \emph{Full-sphere antipodal obstruction.} On the full sphere $\Sbb^2$, placing antipodally paired wave packets on caps of radius $\rho = \frac{1}{8} N^{-1/2}$ centered at $\pm e_3$ yields a global reflection defect
+  \begin{equation}\label{eq:antipodal-obstruction}
+    \DD F(p) = -E_{B_+} + O(\rho^2 E_{B_+}) \le -c\log N
+  \end{equation}
+  for an absolute constant $c > 0$ and all sufficiently large $N$, where $E_{B_+} \asymp \log N$ is the single-cap additive energy. Thus no direct global reflection inequality can hold on $\Sbb^2$ without separating antipodal regions.
+
+  \item[\textnormal{(c)}] \emph{Single-ring pointwise negativity and radial tightness.}
+  \begin{enumerate}
+    \item[\textnormal{(i)}] For any nondegenerate spherical rectangle $(x_1,x_2,x_3,x_4) \in S_\theta^4$ on a latitudinal circle $S_\theta \subset \Sbb^2$ of colatitude $\theta \in (0,\pi/2]$ with barycenter $c = (0,0,\cos\theta)$ and centered vectors $u_j := x_j - c$ (of length $|u_j| = \sin\theta$), one has the exact pointwise negativity identity
+    \begin{equation}\label{eq:single-ring-negativity}
+      u_1 \cdot u_3 + u_2 \cdot u_4 = -2\sin^2\theta < 0.
+    \end{equation}
+    \item[\textnormal{(ii)}] For an explicit symmetric two-grid parabolic configuration on $N\Omega_{\rho_0}(e_3)$, the radial curvature-error functional $\mathcal{M}_{\mathrm{rad}}$ satisfies the analytic lower bound
+    \begin{equation}\label{eq:radial-tightness}
+      \mathcal{M}_{\mathrm{rad}} \ge c \rho_0^2 (\log N) V,
+    \end{equation}
+    where $V := N^2 - |c|^2 = \sum_b p(b)|b - c|^2 > 0$ is the three-dimensional centroid variance and $c > 0$ is absolute. Hence the condition $\rho_0 \lesssim (\log N)^{-1/2}$ in \eqref{eq:cap-radius-condition} is sharp up to multiplicative constants for dominating $\mathcal{M}_{\mathrm{rad}}$ by $O(V)$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope of Theorem~\ref{thm:obstructions}(a) and Darboux isothermal coordinates]\label{rem:darboux}
+The obstruction in Theorem~\ref{thm:obstructions}(a) applies strictly to \emph{linear} (constant-coefficient / affine) perturbations of the Euclidean reflection functional. Although classical differential geometry provides nonlinear isothermal (conformal) coordinates on $\Sbb^2$ in the sense of Darboux~\cite{Darboux1896} that locally equalize principal metrics, any such nonlinear change of frequency variables destroys the additive four-wave resonance relation $\xi_1 + \xi_2 = \xi_3 + \xi_4$ underlying Plancherel's identity in $L^4(\R^3)$. Thus isothermal reparametrizations do not transfer the bilinear convolution structure required by the variational reflection method.
+\end{remark}
+
+\subsection{Machine-verification boundary}\label{subsec:verification-boundary}
+To make the logical boundary between machine-checked and pen-and-paper arguments completely transparent, Table~\ref{tab:verification} partitions the proof into Tier~1 (formally verified in Lean~4.36.0 with Mathlib4 across five core modules and a root axiom-audit module, totaling 7,992 lines and 53 substantive audited theorems) and Tier~2 (analytic and functional-analytic bridges established in the text). In particular, while \texttt{RadialBootstrapTheorem.lean} proves the convergent binomial power series and the radial self-bootstrap bound on an arbitrary measure space $(X,\mu)$ under a genuine $L^4(\mu)$ decoupling hypothesis, the supremum-closure step deducing the bootstrap hypothesis \texttt{hD\_sup} over all admissible Schwartz families from the pointwise entropy bound belongs to Tier~2 and is explicitly listed as such.
+
+\begin{table}[ht]
+\centering
+\caption{Verification boundary between Lean~4.36.0 machine-checked modules (Tier~1) and analytic bridges proved in the text (Tier~2).}\label{tab:verification}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Tier & Module / Component & Exact Scope of Verification \\
+\midrule
+Tier~1 & \texttt{EntropyComparison.lean} (1,002 lines) & 3D simplex variation and entropy comparison (Lemma~\ref{lem:entropy-comp}) \\
+(Lean~4.36.0 & \texttt{SphericalGeometry3D.lean} (1,057 lines) & 3D polarization, unconditional $3\times 3$ Gram norm, chord \& thin-rect bounds \\
++ Mathlib4, & \texttt{SlabCounting3D.lean} (1,408 lines) & Local frame Lipschitz ($|\hat{d}\cdot e_3|\le\frac{1}{4}$), all-$D$ slab counting, marginalization \\
+7,992 lines, & \texttt{RadialBootstrapTheorem.lean} (2,575 lines) & Binomial series, measure-space $L^4$ self-bootstrap, algebraic $2248 B^2 M^2$ closure \\
+53 theorems) & \texttt{IterationAndObstructions.lean} (1,853 lines) & $e^{75}$ crossover, $L^*$/3-step/depth-$r$ recursions, step-$2\delta$ grid \& $\mathcal{N}_M$, Thm.~\ref{thm:obstructions}(c)(i) \\
+\midrule
+Tier~2 & Plancherel \& Lemma~\ref{lem:gram-disint} & Four-wave Fourier representation and measurable Gram disintegration on $\R^3$ \\
+(Analytic & Supremum closure \& mollification & Deducing \texttt{hD\_sup} over all Schwartz families; $f_{i,n} = \psi_n f_i$ to general $L^4(\R^3)$ \\
+bridges) & Bump disjointness \& ellipsoids & Lifting $\mathcal{N}_M$ to $L^4(\R^3)$ (Thm.~\ref{thm:main-sphere}(b)) and $Q^{-1/2}$ scaling (Thm.~\ref{thm:main-sphere}(c)) \\
+ & Obstruction integrals \& packets & $I_x, I_y$ Gaussian integrals and $J>0$ (Thm.~\ref{thm:obstructions}(a)); packets in Thm.~\ref{thm:obstructions}(b), (c)(ii) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Organization of the paper}
+In Section~\ref{sec:variational}, we formulate the three-dimensional simplex entropy comparison (Lemma~\ref{lem:entropy-comp}), establish exact spherical polarization and the unconditional $3\times 3$ Gram reflection splitting (Lemmas~\ref{lem:pol-3d}--\ref{lem:refl-3d}), and prove the thin-rectangle cancellation bound (Lemma~\ref{lem:thin-rect}). Section~\ref{sec:slab-bootstrap} establishes the spherical slab Lipschitz, all-$D$ counting, and quadruple marginalization bounds (Lemmas~\ref{lem:slab-lip}--\ref{lem:marginal}), proves the exact spherical chord identity and symmetrization bound (Lemma~\ref{lem:chord-phi}), and executes the convergent binomial power-series radial self-bootstrap (Proposition~\ref{prop:radial-bootstrap}). Section~\ref{sec:proof-main} combines finite measurable Gram disintegration (Lemma~\ref{lem:gram-disint}) and packing stability (Lemma~\ref{lem:enlarge-packing}) to prove Theorem~\ref{thm:cap-entropy}, and then establishes all three parts of Theorem~\ref{thm:main-sphere} via constant-$1$ coarse-scale iteration (Lemma~\ref{lem:coarse-step}), step-$2\delta$ grid embedding and coprime rectangle counting (Lemmas~\ref{lem:grid-embed}--\ref{lem:rect-count}), and affine ellipsoid invariance. Section~\ref{sec:obstructions} gives complete analytic proofs of the three structural obstructions in Theorem~\ref{thm:obstructions}. Finally, Section~\ref{sec:verification} documents the pure-Mathlib4 Lean~4.36.0 formalization architecture, the deterministic dual-litmus numerical verification suite (Table~\ref{tab:numerics}), and three open problems.
+
+\section{Three-Dimensional Entropy Comparison and Spherical Reflection Algebra}\label{sec:variational}
+
+In this section we establish the finite-dimensional variational and linear-algebraic
+backbone of Theorem~\ref{thm:cap-entropy}: a three-dimensional simplex entropy comparison
+lemma (extending~\cite[Lemma~2.1]{LaiXu2026} from $\R^2$ to $\R^3$), exact spherical
+polarization identities for frequency parallelograms in $\mathcal{N}_B(N\Sbb^2)$,
+three-dimensional reflection splitting with an unconditional $3 \times 3$ Gram
+operator-norm inequality, and the extreme thin-rectangle cancellation bound.
+
+\subsection{Three-dimensional variational entropy comparison}\label{subsec:entropy-comp}
+
+Let $I$ be a finite nonempty index set and let $\{b_i\}_{i\in I} \subset \R^3$ be a finite
+family of centers (not necessarily distinct). Let
+\[
+ \Delta_I := \Bigl\{ q \in [0,1]^I : \sum_{i\in I} q_i = 1 \Bigr\}
+\]
+be the probability simplex. For $q \in \Delta_I$, define the centroid, centered coordinates,
+variance, squared-mass variance, purity, and Shannon entropy by
+\begin{align*}
+ c(q) &:= \sum_{i\in I} q_i b_i \in \R^3, &
+ x_i(q) &:= b_i - c(q) \in \R^3, \\
+ V(q) &:= \sum_{i\in I} q_i |x_i(q)|^2, &
+ V_2(q) &:= \sum_{i\in I} q_i^2 |x_i(q)|^2, \\
+ P_2(q) &:= \sum_{i\in I} q_i^2, &
+ \HH(q) &:= -\sum_{i\in I} q_i \log q_i,
+\end{align*}
+with the convention $0\log 0 = 0$. When $q \in \Delta_I$ is fixed we abbreviate $c = c(q)$,
+$x_i = x_i(q)$, $V = V(q)$, and $V_2 = V_2(q)$. For each coordinate direction
+$\nu \in \{1, 2, 3\}$ and $s \in \R$, consider the linear variation
+\begin{equation}\label{eq:line-var}
+ q_i^{(\nu)}(s) := q_i \bigl(1 + s x_{i,\nu}\bigr), \qquad i \in I.
+\end{equation}
+Since $\sum_{i\in I} q_i x_{i,\nu} = 0$, we have $\sum_{i\in I} q_i^{(\nu)}(s) = 1$ for
+all $s \in \R$, and for $|s| < (\max_{i\in I}|x_i| + 1)^{-1}$ every factor
+$1 + s x_{i,\nu}$ is strictly positive. In particular, $q^{(\nu)}(s) \in \Delta_I$ has the
+exact same support as $q$ on an open interval around $s = 0$, even when $q$ lies on the
+boundary $\partial \Delta_I$. For any function $F : \Delta_I \to \R$ that is twice
+differentiable along each line $s \mapsto q^{(\nu)}(s)$ at $s = 0$, define its
+three-dimensional simplex Laplacian by
+\[
+ \DD F(q) := \sum_{\nu=1}^3 \left.\frac{d^2}{ds^2} F\bigl(q^{(\nu)}(s)\bigr)\right|_{s=0}.
+\]
+
+\begin{lemma}[Three-dimensional entropy comparison]\label{lem:entropy-comp}
+Let $I$ be finite and let $\{b_i\}_{i\in I} \subset \R^3$.
+\begin{enumerate}
+\item For every $q \in \Delta_I$, both $\HH$ and $P_2$ are smooth along~\eqref{eq:line-var}
+near $s = 0$, with exact traces
+\begin{equation}\label{eq:entropy-traces}
+ \DD \HH(q) = -V(q), \qquad \DD P_2(q) = 2 V_2(q).
+\end{equation}
+Moreover, for every $i, j, k, l \in I$, the fourth-order weight
+$w_{ijkl}(q) := (q_i q_j q_k q_l)^{1/2}$ is smooth along~\eqref{eq:line-var} near $s = 0$
+and satisfies
+\begin{equation}\label{eq:quad-weight-lap}
+ \DD w_{ijkl}(q) = w_{ijkl}(q)\Bigl(x_i \cdot x_l + x_j \cdot x_k
+ - \frac{1}{4}|\delta_{ijkl}|^2\Bigr),
+\end{equation}
+where $\delta_{ijkl} := b_i - b_j - b_k + b_l$.
+\item Suppose $F : \Delta_I \to \R$ is continuous on $\Delta_I$ and twice differentiable
+along the three lines~\eqref{eq:line-var} at every $q \in \Delta_I$. If $B \ge 0$ and
+$C \in \R$ satisfy
+\[
+ \bigl(V_2(q) = 0 \implies F(q) \le C\bigr) \quad \text{and} \quad
+ \bigl(F(q) > C \implies \DD F(q) \ge -B V(q)\bigr)
+\]
+for all $q \in \Delta_I$, then $F(q) \le C + B \HH(q)$ for all $q \in \Delta_I$.
+\item In particular, if $U, W \ge 0$ and
+\begin{equation}\label{eq:uw-hyp}
+ F(q) \le U + W V(q) \quad \text{and} \quad \DD F(q) \ge -\bigl(U + W V(q)\bigr)
+ \qquad \text{for all } q \in \Delta_I,
+\end{equation}
+then $F(q) \le 2U + 2W \HH(q)$ for all $q \in \Delta_I$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For part~(1), if $q_i = 0$ then $q_i^{(\nu)}(s) \equiv 0$, contributing zero to both
+$\HH$ and $P_2$. If $q_i > 0$, differentiating $-u\log u$ and $u^2$ twice along
+$u(s) = q_i(1 + s x_{i,\nu})$ at $s = 0$ gives $-q_i x_{i,\nu}^2$ and
+$2 q_i^2 x_{i,\nu}^2$, respectively. Summing over $i \in I$ and $\nu \in \{1,2,3\}$
+yields~\eqref{eq:entropy-traces}. For~\eqref{eq:quad-weight-lap}, if $w_{ijkl}(q) = 0$
+then at least one of $q_i, q_j, q_k, q_l$ vanishes, so $w_{ijkl}(q^{(\nu)}(s)) \equiv 0$
+and both sides vanish. Otherwise $q_i, q_j, q_k, q_l > 0$, and fixing $\nu \in \{1,2,3\}$
+with $a = x_{i,\nu}, b' = x_{j,\nu}, c' = x_{k,\nu}, d' = x_{l,\nu}$, we set
+$u(s) = (1+sa)(1+sd')$, $v(s) = (1+sb')(1+sc')$, and $r(s) = \sqrt{u(s)} - \sqrt{v(s)}$.
+From $\sqrt{u(s)v(s)} = \frac{1}{2}(u(s)+v(s)) - \frac{1}{2}r(s)^2$, $r(0) = 0$, and
+$r'(0) = \frac{1}{2}(a + d' - b' - c')$, we obtain
+\[
+ \left.\frac{d^2}{ds^2}\sqrt{u(s)v(s)}\right|_{s=0}
+ = a d' + b' c' - \frac{1}{4}(a + d' - b' - c')^2.
+\]
+Summing over $\nu = 1,2,3$ and noting that $x_i + x_l - x_j - x_k = b_i + b_l - b_j - b_k
+= \delta_{ijkl}$ gives~\eqref{eq:quad-weight-lap}.
+
+For part~(2), fix $\varepsilon > 0$ and define
+\[
+ G_\varepsilon(q) := F(q) - B\HH(q) + \varepsilon\bigl(P_2(q) - 1\bigr), \qquad q \in \Delta_I.
+\]
+Since $P_2(q) \le \sum_{i\in I} q_i = 1$ and $\HH(q) \ge 0$, we have $G_\varepsilon(q) \le F(q)$.
+Because $\Delta_I$ is compact and $G_\varepsilon$ is continuous on $\Delta_I$, $G_\varepsilon$
+attains its maximum at some $q^* \in \Delta_I$. Suppose for contradiction that
+$G_\varepsilon(q^*) > C$. Then $F(q^*) > C$, so the first hypothesis implies $V_2(q^*) > 0$
+and the second yields $\DD F(q^*) \ge -B V(q^*)$. By~\eqref{eq:entropy-traces},
+\[
+ \DD G_\varepsilon(q^*) = \DD F(q^*) + B V(q^*) + 2\varepsilon V_2(q^*)
+ \ge 2\varepsilon V_2(q^*) > 0.
+\]
+On the other hand, for each $\nu \in \{1,2,3\}$ the single-variable function
+$g_\nu(s) := G_\varepsilon(q^{*(\nu)}(s))$ is defined and twice differentiable on an open
+interval around $s = 0$ and achieves a local maximum at $s = 0$, whence $g_\nu''(0) \le 0$
+and $\DD G_\varepsilon(q^*) = \sum_{\nu=1}^3 g_\nu''(0) \le 0$, a contradiction. Thus
+$G_\varepsilon(q) \le C$ for every $q \in \Delta_I$; letting $\varepsilon \downarrow 0$
+gives $F(q) \le C + B\HH(q)$.
+
+Finally, for part~(3), if $V_2(q) = 0$ then $q_i |x_i(q)|^2 = 0$ for every $i \in I$, so
+$V(q) = 0$ and~\eqref{eq:uw-hyp} gives $F(q) \le U \le 2U$. If $F(q) > 2U$, then the first
+inequality in~\eqref{eq:uw-hyp} forces $U < W V(q)$, and hence the second inequality gives
+$\DD F(q) \ge -(U + W V(q)) > -2W V(q)$. Applying part~(2) with $C = 2U$ and $B = 2W$
+yields $F(q) \le 2U + 2W\HH(q)$.
+\end{proof}
+
+Notice that the proof of part~(3) handles the regime $V(q) \to 0$ with no division by
+$V(q)$ and no singularity at small variance: the additive constant $U$ is absorbed
+automatically whenever $F(q) > 2U$.
+
+\subsection{Three-dimensional spherical polarization and reflection splitting}\label{subsec:refl-3d}
+
+We next record the exact polarization identities satisfied by four frequencies lying in the
+rescaled spherical shell $\mathcal{N}_B(N\Sbb^2) := \{\zeta \in \R^3 : ||\zeta|^2 - N^2| \le B\}$.
+
+\begin{lemma}[Three-dimensional spherical polarization]\label{lem:pol-3d}
+Let $N > 0$, $B \ge 0$, and let $\zeta_1, \zeta_2, \zeta_3, \zeta_4 \in \R^3$ satisfy
+$\zeta_1 - \zeta_2 = \zeta_3 - \zeta_4$ and $||\zeta_a|^2 - N^2| \le B$ for $a = 1,2,3,4$.
+Set
+\[
+ h := \zeta_1 - \zeta_2 = \zeta_3 - \zeta_4, \qquad
+ v := \zeta_1 - \zeta_3 = \zeta_2 - \zeta_4, \qquad
+ m := \frac{\zeta_1 + \zeta_4}{2} = \frac{\zeta_2 + \zeta_3}{2},
+\]
+and write $\rho_a := |\zeta_a|^2 - N^2$. Then
+\begin{align}
+ 2\, h \cdot v &= \rho_1 - \rho_2 - \rho_3 + \rho_4, & |h \cdot v| &\le 2B, \label{eq:pol-hv} \\
+ 4\, m \cdot h &= \rho_1 - \rho_2 + \rho_3 - \rho_4, & |m \cdot h| &\le B, \label{eq:pol-mh} \\
+ 4\, m \cdot v &= \rho_1 + \rho_2 - \rho_3 - \rho_4, & |m \cdot v| &\le B. \label{eq:pol-mv}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Using $|a|^2 - |b|^2 = (a+b)\cdot(a-b)$, we compute
+\begin{align*}
+ (\rho_1 - \rho_2) - (\rho_3 - \rho_4)
+ &= \bigl(|\zeta_1|^2 - |\zeta_2|^2\bigr) - \bigl(|\zeta_3|^2 - |\zeta_4|^2\bigr) \\
+ &= \bigl((\zeta_1 + \zeta_2) - (\zeta_3 + \zeta_4)\bigr)\cdot h = 2 v \cdot h,
+\end{align*}
+which gives~\eqref{eq:pol-hv}. Similarly, adding the two differences yields
+\[
+ (\rho_1 - \rho_2) + (\rho_3 - \rho_4)
+ = \bigl((\zeta_1 + \zeta_4) + (\zeta_2 + \zeta_3)\bigr)\cdot h = 4 m \cdot h,
+\]
+giving~\eqref{eq:pol-mh}, and swapping $\zeta_2 \leftrightarrow \zeta_3$ (which exchanges
+$h \leftrightarrow v$ while fixing $m$) yields~\eqref{eq:pol-mv}. The three inequalities
+follow immediately from $|\rho_a| \le B$.
+\end{proof}
+
+For $h \in \R^3 \setminus \{0\}$, write $\hat{h} := h/|h| \in \Sbb^2$, let
+$\Pi_{h^\perp} := I_3 - \hat{h}\hat{h}^{\mathsf T}$ be the orthogonal projection onto
+$h^\perp$, and define the three-dimensional reflection (rotation by $\pi$ around $\R h$) by
+\begin{equation}\label{eq:refl3-def}
+ S_h := 2\hat{h}\hat{h}^{\mathsf T} - I_3 = I_3 - 2\Pi_{h^\perp},
+\end{equation}
+with the convention $S_0 := I_3$ and $\Pi_{0^\perp} := 0$. Thus $S_h$ is an orthogonal
+involution ($|S_h y| = |y|$ for all $h, y \in \R^3$) and satisfies
+\begin{equation}\label{eq:refl3-split}
+ x \cdot y = x \cdot S_h y + 2\,(\Pi_{h^\perp} x) \cdot (\Pi_{h^\perp} y)
+ \qquad (x, y \in \R^3).
+\end{equation}
+Unlike in $\R^2$, where perpendicular reflections satisfy $S_h + S_v = 0$, in $\R^3$ an
+orthonormal triple $(\hat{h}, \hat{v}, \hat{m})$ satisfies
+$S_h + S_v + 2\hat{m}\hat{m}^{\mathsf T} = 2(\hat{h}\hat{h}^{\mathsf T}
++ \hat{v}\hat{v}^{\mathsf T} + \hat{m}\hat{m}^{\mathsf T} - I_3) = 0$. The following
+lemma quantifies both the perturbation of $S_h$ and this three-axis cancellation
+unconditionally.
+
+\begin{lemma}[Three-dimensional reflection bounds and unconditional $3 \times 3$ Gram norm]\label{lem:refl-3d}
+\leavevmode
+\begin{enumerate}
+\item For all $h, d \in \R^3 \setminus \{0\}$,
+\begin{equation}\label{eq:refl-diff-op}
+ \|S_h - S_d\|_{\op} \le \frac{2|h - d|}{|d|}.
+\end{equation}
+\item For ANY three unit vectors $u, v, w \in \Sbb^2$, let
+$A := u u^{\mathsf T} + v v^{\mathsf T} + w w^{\mathsf T} - I_3$. Then unconditionally
+(with no linear-independence or smallness assumption on $\{u,v,w\}$),
+\begin{equation}\label{eq:gram-3x3-op}
+ \|A\|_{\op} \le |u \cdot v| + |v \cdot w| + |u \cdot w|.
+\end{equation}
+Consequently, for all $v, d, M \in \R^3 \setminus \{0\}$,
+\begin{equation}\label{eq:refl-three-axis}
+ \bigl\|S_v + S_d + 2\hat{M}\hat{M}^{\mathsf T}\bigr\|_{\op}
+ \le 2\bigl(|\hat{v} \cdot \hat{d}| + |\hat{d} \cdot \hat{M}| + |\hat{v} \cdot \hat{M}|\bigr).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), put $u = \hat{h}$ and $w = \hat{d}$. Then $S_h - S_d = 2(u u^{\mathsf T} - w w^{\mathsf T})$.
+Since $\operatorname{span}\{u, w\}$ is invariant under $u u^{\mathsf T} - w w^{\mathsf T}$
+and its orthogonal complement lies in the kernel, we evaluate the operator norm on the
+two-dimensional subspace $\operatorname{span}\{u, w\}$. Writing
+$u u^{\mathsf T} - w w^{\mathsf T} = \frac{1}{2}\bigl((u-w)(u+w)^{\mathsf T} + (u+w)(u-w)^{\mathsf T}\bigr)$,
+the vectors $u - w$ and $u + w$ are orthogonal with
+$|u - w|\,|u + w| = 2\sqrt{1 - (u\cdot w)^2}$. If $u = \pm w$ then
+$u u^{\mathsf T} - w w^{\mathsf T} = 0$; otherwise setting
+$e_+ = (u+w)/|u+w|$ and $e_- = (u-w)/|u-w|$ yields
+$(u u^{\mathsf T} - w w^{\mathsf T}) y = \sqrt{1 - (u\cdot w)^2}\bigl((e_+\cdot y)e_- + (e_-\cdot y)e_+\bigr)$,
+whose Euclidean norm is $\sqrt{1-(u\cdot w)^2}\sqrt{(e_+\cdot y)^2 + (e_-\cdot y)^2} \le \sqrt{1-(u\cdot w)^2}\,|y|$.
+Finally, $|h - d| \ge \operatorname{dist}(d, \R h) = |d|\sqrt{1 - (u\cdot w)^2}$, giving
+$\|S_h - S_d\|_{\op} = 2\sqrt{1-(u\cdot w)^2} \le 2|h-d|/|d|$.
+
+For~(2), let $B_{\mathrm{mat}} := [u\ v\ w] \in \R^{3\times 3}$ be the square matrix whose
+columns are $u, v, w$. Then $A = B_{\mathrm{mat}} B_{\mathrm{mat}}^{\mathsf T} - I_3$,
+whereas the Gram matrix $G := B_{\mathrm{mat}}^{\mathsf T} B_{\mathrm{mat}} \in \R^{3\times 3}$
+has unit diagonal and off-diagonal entries $u\cdot v, v\cdot w, u\cdot w$. Because
+$B_{\mathrm{mat}}$ is a square matrix, $B_{\mathrm{mat}} B_{\mathrm{mat}}^{\mathsf T}$ and
+$B_{\mathrm{mat}}^{\mathsf T} B_{\mathrm{mat}}$ have identical characteristic polynomials
+unconditionally (even when $\det B_{\mathrm{mat}} = 0$), and therefore the two real
+symmetric matrices $A$ and $G - I_3$ have identical spectra and operator norms:
+$\|A\|_{\op} = \|G - I_3\|_{\op}$. For every unit vector $z = (z_1, z_2, z_3) \in \Sbb^2$,
+the arithmetic-geometric mean inequality $2|z_a z_b| \le z_a^2 + z_b^2$ gives
+\begin{align*}
+ \bigl|z^{\mathsf T}(G - I_3)z\bigr|
+ &= \bigl|2(u\cdot v)z_1 z_2 + 2(v\cdot w)z_2 z_3 + 2(u\cdot w)z_1 z_3\bigr| \\
+ &\le |u\cdot v|(z_1^2 + z_2^2) + |v\cdot w|(z_2^2 + z_3^2) + |u\cdot w|(z_1^2 + z_3^2) \\
+ &\le |u\cdot v| + |v\cdot w| + |u\cdot w|.
+\end{align*}
+Taking the supremum over $z \in \Sbb^2$ proves~\eqref{eq:gram-3x3-op}, and
+$S_v + S_d + 2\hat{M}\hat{M}^{\mathsf T} = 2(\hat{v}\hat{v}^{\mathsf T} + \hat{d}\hat{d}^{\mathsf T} + \hat{M}\hat{M}^{\mathsf T} - I_3)$ yields~\eqref{eq:refl-three-axis}.
+\end{proof}
+
+\subsection{Second derivative of the Gram form and thin-rectangle cancellation}\label{subsec:thin-rect}
+
+Let $\{b_i\}_{i\in I} \subset N\Omega_{\rho_0}(e_3)$ with $\rho_0 \in (0, 1/4]$, $B \ge 1$,
+and $N \ge 4B$. For a finite set $\mathcal{A}$, let $(a_{\alpha,ij})_{\alpha\in\mathcal{A},\, i,j\in I}$
+be real numbers and let $h_\alpha \in \R^3$ ($\alpha \in \mathcal{A}$), forming the
+real Gram matrix $G_{ijkl} := \sum_{\alpha\in\mathcal{A}} a_{\alpha,ij} a_{\alpha,kl}$
+satisfying the standard symmetries and diagonal bound
+\begin{equation}\label{eq:gram-sym}
+ G_{ijij} \le 1, \qquad G_{ijkl} = G_{ikjl} = G_{jilk}, \qquad
+ \sum_{\alpha\in\mathcal{A}} |a_{\alpha,ij} a_{\alpha,kl}| \le 1.
+\end{equation}
+For each quadruple $(i,j,k,l) \in I^4$, set
+\begin{gather*}
+ d := b_i - b_j, \qquad d' := b_k - b_l, \qquad e := b_i - b_k, \qquad e' := b_j - b_l, \\
+ M_{il} := \frac{b_i + b_l}{2}, \qquad D := |d|, \qquad
+ R := \max\{|d|, |d'|\}, \qquad r := \max\{|e|, |e'|\}.
+\end{gather*}
+Let $\GG \subset I^4$ denote the set of quadruples $(i,j,k,l)$ for which there exist
+vectors $h, v, m \in \R^3$ satisfying
+\begin{equation}\label{eq:adm-3d}
+ \begin{gathered}
+  \max\bigl\{|h-d|,\, |h-d'|,\, |v-e|,\, |v-e'|\bigr\} \le B, \qquad
+  |m - M_{il}| \le \frac{B}{2}, \\
+  |h \cdot v| \le 2B, \qquad |m \cdot h| \le B, \qquad |m \cdot v| \le B.
+ \end{gathered}
+\end{equation}
+We impose the \emph{3D row condition}: whenever $a_{\alpha,ij} a_{\alpha,kl} \ne 0$,
+condition~\eqref{eq:adm-3d} holds with $h = h_\alpha$ and some $v, m \in \R^3$. Note that
+$\GG$ is invariant under $(i,j,k,l) \mapsto (i,k,j,l)$ (swapping $h \leftrightarrow v$
+while fixing $m$ and $M_{il}$) and under $(i,j,k,l) \mapsto (k,l,i,j)$ (replacing
+$v \mapsto -v$ and $m$ by $m' = m - (h+v)/2 + \dots$; specifically, swapping the two pairs
+replaces $(d, d', e, e')$ by $(d', d, -e, -e')$ and preserves $|m - M_{il}| \le B/2$ since
+$M_{il} = \frac{b_i+b_l}{2}$ and $M_{kj} = \frac{b_k+b_j}{2}$ satisfy $|m - M_{kj}| \le B/2$
+from $m = (\zeta_1+\zeta_4)/2 = (\zeta_2+\zeta_3)/2$). Set
+$\GG_h := \{(i,j,k,l) \in \GG : R \ge r\}$.
+
+Consider the fourth-order form $F(q) := \sum_{i,j,k,l} w_{ijkl}(q) G_{ijkl}$. Following
+the ordering of summations in~\cite[Lemma~3.1]{LaiXu2026}, define
+\[
+ T_{ijkl} := \sum_{\alpha\in\mathcal{A}} a_{\alpha,ij} a_{\alpha,kl}\, x_i \cdot S_{h_\alpha} x_l,
+ \qquad K_{ijkl} := T_{ijkl} + T_{ikjl},
+\]
+and the vector sums $\mathbf{U}_\alpha := \sum_{i,j} \sqrt{q_i q_j}\, a_{\alpha,ij} \Pi_{h_\alpha^\perp} x_i \in \R^3$
+and $\mathbf{W}_\alpha := \sum_{i,j} \sqrt{q_i q_j}\, a_{\alpha,ij} \Pi_{h_\alpha^\perp} x_j \in \R^3$.
+Because $(i,j,k,l) \mapsto (j,i,l,k)$ preserves $w_{ijkl}$ and $G_{ijkl}$ while exchanging
+$x_i \cdot x_l$ and $x_j \cdot x_k$, Lemma~\ref{lem:entropy-comp}(1) and~\eqref{eq:refl3-split}
+yield the exact identity
+\begin{align}
+ \DD F(q) &= \sum_{i,j,k,l} w_{ijkl} K_{ijkl}
+  + \sum_{\alpha\in\mathcal{A}} |\mathbf{U}_\alpha + \mathbf{W}_\alpha|^2 \notag \\
+  &\quad - \sum_{\alpha\in\mathcal{A}} |\mathbf{U}_\alpha - \mathbf{W}_\alpha|^2
+  - \frac{1}{4}\sum_{i,j,k,l} w_{ijkl} G_{ijkl} |d - d'|^2. \label{eq:df-exact-3d}
+\end{align}
+Whenever $a_{\alpha,ij} a_{\alpha,kl} \ne 0$, the row condition implies
+$|\Pi_{h_\alpha^\perp}(x_i - x_j)| = |\Pi_{h_\alpha^\perp}(d - h_\alpha)| \le B$ and
+$|\Pi_{h_\alpha^\perp}(x_k - x_l)| = |\Pi_{h_\alpha^\perp}(d' - h_\alpha)| \le B$, while
+$|d - d'| \le |d - h_\alpha| + |h_\alpha - d'| \le 2B$. By~\eqref{eq:gram-sym},
+\begin{equation}\label{eq:uw-delta-err}
+ \sum_{\alpha\in\mathcal{A}} |\mathbf{U}_\alpha - \mathbf{W}_\alpha|^2
+ + \frac{1}{4}\left|\sum_{i,j,k,l} w_{ijkl} G_{ijkl} |d - d'|^2\right|
+ \le 2B^2 \sum_{\GG} w_{ijkl}.
+\end{equation}
+
+To isolate the rank-one radial defect on $N\Omega_{\rho_0}(e_3)$, note that every pair
+$b_i, b_l \in N\Omega_{\rho_0}(e_3)$ satisfies $|b_i - b_l| \le 2\rho_0 N \le N/2$ and
+$|M_{il}| = \sqrt{N^2 - |b_i - b_l|^2/4} \ge N\sqrt{15}/4 > N/2 > 0$. Define the
+radial-corrected kernel
+\begin{equation}\label{eq:tilde-k-def}
+ \widetilde{K}_{ijkl} := K_{ijkl} + 2 G_{ijkl}\bigl(x_i \cdot \hat{M}_{il}\bigr)\bigl(x_l \cdot \hat{M}_{il}\bigr).
+\end{equation}
+Crucially, $\widetilde{K}_{ikjl} = \widetilde{K}_{ijkl}$ (swapping $j \leftrightarrow k$
+preserves $K$, $G$, $x_i$, $x_l$, and $M_{il}$), and $\widetilde{K}_{ijkl} = 0$ off $\GG$.
+The next lemma establishes the decisive $O(B/D)$ cancellation across all aspect ratios,
+including extreme thin rectangles ($D \sim \rho_0 N$, $r \sim 4B$).
+
+\begin{lemma}[Thin-rectangle cancellation bound]\label{lem:thin-rect}
+Assume $\rho_0 \in (0, 1/4]$, $B \ge 1$, $N \ge 4B$, $\{b_i\}_{i\in I} \subset N\Omega_{\rho_0}(e_3)$,
+and~\eqref{eq:gram-sym}--\eqref{eq:adm-3d}. Then for every $(i,j,k,l) \in \GG_h$,
+\begin{align}
+ |\widetilde{K}_{ijkl}| &\le \frac{23 B}{2 D}\,|x_i|\,|x_l|
+ \qquad \text{whenever } r > 4B, \label{eq:thin-rect-long} \\
+ |\widetilde{K}_{ijkl}| &\le 35 B\left(\mathbf{1}_{\{r \le 4B\}} + \frac{1}{1+R}\right)|x_i|\,|x_l|
+ \qquad \text{in all cases.} \label{eq:thin-rect-all}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Fix $(i,j,k,l) \in \GG_h$. If $r \le 4B$, then $|S_{h_\alpha} x_l| = |x_l|$ and
+$|\hat{M}_{il}| = 1$ together with~\eqref{eq:gram-sym} immediately yield
+$|\widetilde{K}_{ijkl}| \le 4|x_i|\,|x_l| \le 35 B |x_i|\,|x_l|$.
+
+Assume now that $r > 4B$. Because $|d - d'| \le 2B$ and $R \ge r > 4B$, we have
+$D \ge R - 2B > 2B \ge 2$ and $D \le 2\rho_0 N \le N/2$. Adding and subtracting
+$G_{ijkl}(x_i \cdot S_d x_l)$ and using $G_{ijkl} = G_{ikjl}$, we expand
+\begin{align*}
+ \widetilde{K}_{ijkl}
+ &= \sum_{\alpha\in\mathcal{A}} a_{\alpha,ij} a_{\alpha,kl}\, x_i \cdot (S_{h_\alpha} - S_d) x_l \\
+ &\quad + \sum_{\beta\in\mathcal{A}} a_{\beta,ik} a_{\beta,jl}\,
+        x_i \cdot \bigl(S_{h_\beta} + S_d + 2\hat{M}_{il}\hat{M}_{il}^{\mathsf T}\bigr) x_l.
+\end{align*}
+In the first sum, whenever $a_{\alpha,ij} a_{\alpha,kl} \ne 0$ we have $|h_\alpha - d| \le B$,
+so $|h_\alpha| \ge D - B > B > 0$, and Lemma~\ref{lem:refl-3d}(1) gives
+$\|S_{h_\alpha} - S_d\|_{\op} \le 2B/D$. Summing against $|a_{\alpha,ij} a_{\alpha,kl}|$
+via~\eqref{eq:gram-sym} bounds the first sum by $(2B/D)|x_i|\,|x_l|$.
+
+In the second sum, fix $\beta \in \mathcal{A}$ with $a_{\beta,ik} a_{\beta,jl} \ne 0$ and
+write $v := h_\beta$. Applying the 3D row condition to the swapped quadruple $(i,k,j,l)$
+furnishes vectors $h, m \in \R^3$ such that $|v - e|, |v - e'| \le B$, $|h - d|, |h - d'| \le B$,
+$|m - M_{il}| \le B/2$, $|v \cdot h| \le 2B$, $|m \cdot h| \le B$, and $|m \cdot v| \le B$.
+In particular, $|v| \ge r - B > 3B$, $|h| \le D + B$, and $|M_{il}| \ge N/2$. We bound the
+three unit inner products entering Lemma~\ref{lem:refl-3d}(2) as follows:
+\begin{enumerate}
+\item Using $v \cdot d = v \cdot h + v \cdot (d - h)$ and $|v| > 3B$:
+\[
+ |\hat{v} \cdot \hat{d}|
+ \le \frac{|v \cdot h| + |v|\,|d - h|}{|v|\, D}
+ \le \frac{2B}{3B\, D} + \frac{B}{D} = \frac{5B}{3D}.
+\]
+\item Using $d \cdot M_{il} = (d - h)\cdot M_{il} + h \cdot (M_{il} - m) + h \cdot m$,
+together with $|M_{il}| \ge N/2$, $1/N \le 1/(2D)$, $B/D < 1/2$, and $2/D < 1$ (since $D > 2B \ge 2$):
+\begin{align*}
+ |\hat{d} \cdot \hat{M}_{il}|
+ &\le \frac{|d - h|}{D} + \frac{(D+B)(B/2) + B}{D(N/2)}
+ = \frac{B}{D} + \frac{B}{N}\Bigl(1 + \frac{B}{D} + \frac{2}{D}\Bigr) \\
+ &\le \frac{B}{D} + \frac{B}{2D}\Bigl(1 + \frac{1}{2} + 1\Bigr) = \frac{9B}{4D}.
+\end{align*}
+\item For the critical thin-rectangle pairing, using $v \cdot M_{il} = v \cdot m + v \cdot (M_{il} - m)$,
+$|v| > 3B$, $|M_{il}| \ge N/2$, $B \ge 1$, and $1/N \le 1/(2D)$:
+\[
+ |\hat{v} \cdot \hat{M}_{il}|
+ \le \frac{|v \cdot m|}{|v|\,|M_{il}|} + \frac{|M_{il} - m|}{|M_{il}|}
+ \le \frac{B}{3B(N/2)} + \frac{B/2}{N/2}
+ = \frac{2/3 + B}{N} \le \frac{5B}{3N} \le \frac{5B}{6D}.
+\]
+\end{enumerate}
+Summing the three bounds gives
+$|\hat{v}\cdot\hat{d}| + |\hat{d}\cdot\hat{M}_{il}| + |\hat{v}\cdot\hat{M}_{il}|
+\le (\frac{5}{3} + \frac{9}{4} + \frac{5}{6})\frac{B}{D} = \frac{19B}{4D}$.
+By~\eqref{eq:refl-three-axis} and~\eqref{eq:gram-sym}, the second sum has modulus at most
+$(19B/(2D))|x_i|\,|x_l|$. Adding the two sums gives~\eqref{eq:thin-rect-long}:
+$|\widetilde{K}_{ijkl}| \le (\frac{2}{1} + \frac{19}{2})\frac{B}{D}|x_i|\,|x_l| = \frac{23B}{2D}|x_i|\,|x_l|$.
+Finally, since $1 + R \le 1 + D + 2B < 3D$ whenever $D > 2B \ge 2$, we have
+$\frac{23}{2D} < \frac{69}{2(1+R)} < \frac{35}{1+R}$, proving~\eqref{eq:thin-rect-all}.
+\end{proof}
+
+\section{Spherical Slab Counting and Radial Power-Series Self-Bootstrapping}\label{sec:slab-bootstrap}
+
+In this section we establish the two main new analytical ingredients needed to close the
+three-dimensional spherical decoupling induction. First, we overcome the loss of planar
+tangent-line geometry on $N\Sbb^2$ by proving a Lipschitz graph bound and a uniform
+slice-diameter estimate for spherical slabs on the cap
+\[
+  N\Omega_{1/4}(e_3) := \bigl\{ y \in N\Sbb^2 : |y - N e_3| \le \tfrac{1}{4} N \bigr\},
+\]
+which yield unconditional quadruple counting and marginalization bounds across all chord
+lengths (Lemmas~\ref{lem:slab-lip}--\ref{lem:marginal}). Second, we isolate the radial
+component of the spherical reflection splitting via an exact spherical chord identity and
+close the resulting radial energy term by a convergent binomial power-series
+self-bootstrapping argument (Lemma~\ref{lem:chord-phi} and
+Proposition~\ref{prop:radial-bootstrap}), avoiding the rank-one curvature obstruction that
+arises when one applies the planar $L^2$ argument of~\cite{LaiXu2026} directly on
+$N\Sbb^2$.
+
+Throughout this section, let $N > 0$, $B \ge 1$, $M \ge 1$, and $0 < \rho_0 \le 1/4$.
+Let $\{b_i\}_{i \in I} \subset N\Omega_{\rho_0}(e_3) \subset N\Omega_{1/4}(e_3)$ be a
+finite family of centers on $N\Sbb^2$ obeying the local ball-packing bound
+\begin{equation}\label{eq:pack-bound}
+  \#\bigl\{ k \in I : |b_k - y| \le 64 B \bigr\} \le M \qquad \text{for all } y \in \R^3.
+\end{equation}
+Let $\{q_i\}_{i \in I}$ be a probability distribution on $I$ ($q_i \ge 0$,
+$\sum_{i \in I} q_i = 1$), with centroid $c := \sum_{i \in I} q_i b_i$, centered vectors
+$x_i := b_i - c$, and variance
+\[
+  V := \sum_{i \in I} q_i |x_i|^2 = \sum_{i \in I} q_i |b_i - c|^2 = N^2 - |c|^2.
+\]
+Recall from Lemmas~\ref{lem:pol-3d} and~\ref{lem:thin-rect} that $\GG \subset I^4$ denotes
+the set of admissible quadruples $(i,j,k,l) \in I^4$ for which there exist
+$h, v \in \R^3$ satisfying
+\begin{equation}\label{eq:adm-quad}
+  |h - (b_i - b_j)| \le B, \quad |h - (b_k - b_l)| \le B, \quad
+  |v - (b_i - b_k)| \le B, \quad |v - (b_j - b_l)| \le B, \quad
+  |h \cdot v| \le 2 B.
+\end{equation}
+For $(i,j,k,l) \in I^4$, set
+\[
+  R := \max\bigl(|b_i - b_j|, |b_k - b_l|\bigr), \qquad
+  r := \max\bigl(|b_i - b_k|, |b_j - b_l|\bigr),
+\]
+and define the long-horizontal indicator and weighted kernel
+\[
+  \chi_{ijkl} := \mathbf{1}_{\GG}(i,j,k,l)\,\mathbf{1}_{R \ge r}, \qquad
+  \omega_{ijkl} := \chi_{ijkl}\left(\mathbf{1}_{r \le 4 B} + \frac{1}{1 + R}\right),
+  \qquad
+  w_{ijkl} := \sqrt{q_i q_j q_k q_l}.
+\]
+
+\begin{lemma}[3D Spherical Slab Lipschitz Bound and Slice Diameter]\label{lem:slab-lip}
+Let $b_i, b_j \in N\Omega_{1/4}(e_3)$ with $d := b_i - b_j \neq 0$, and write
+$\hat{d} := d / |d|$. Then:
+\begin{enumerate}
+  \item $|\hat{d} \cdot e_3| \le 1/4 < 1/3$.
+  \item Setting
+  \[
+    e_1 := \hat{d}, \qquad
+    e_2 := \frac{\hat{d} \times e_3}{|\hat{d} \times e_3|}, \qquad
+    e_3^{\mathrm{loc}} := e_2 \times e_1,
+  \]
+  the triple $\{e_1, e_2, e_3^{\mathrm{loc}}\}$ is an orthonormal basis of $\R^3$ with
+  $e_2 \cdot e_3 = 0$ and
+  \[
+    e_3^{\mathrm{loc}} \cdot e_3 = |\hat{d} \times e_3| \ge \frac{\sqrt{15}}{4} > \sqrt{8/9} > 0.94.
+  \]
+  \item Expressing any point $y \in N\Omega_{1/4}(e_3)$ in local coordinates
+  $y = s e_1 + t e_2 + w e_3^{\mathrm{loc}}$, any two points
+  $y_1, y_2 \in N\Omega_{1/4}(e_3)$ satisfy the Lipschitz bound
+  \[
+    |\Delta w| \le |\Delta s| + |\Delta t|,
+  \]
+  where $\Delta s = s_1 - s_2$, $\Delta t = t_1 - t_2$, and $\Delta w = w_1 - w_2$.
+  \item Consequently, for any $s_0, t_0 \in \R$ and $B \ge 1$, any two points $y_1, y_2$
+  lying in the spherical slab slice
+  \[
+    \bigl\{ y \in N\Omega_{1/4}(e_3) : |s - s_0| \le 4 B,\; t \in [t_0, t_0 + 1] \bigr\}
+  \]
+  satisfy $|y_1 - y_2| \le 14 B \le 64 B$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $b_i + b_j = 2 N e_3 + \eta$ with $\eta := (b_i - N e_3) + (b_j - N e_3)$. Since
+$b_i, b_j \in N\Omega_{1/4}(e_3)$, we have $|\eta| \le \frac{1}{4} N + \frac{1}{4} N = \frac{1}{2} N$.
+Because $|b_i| = |b_j| = N$, orthogonality $(b_i + b_j) \cdot \hat{d} = 0$ gives
+$2 N (\hat{d} \cdot e_3) = -\eta \cdot \hat{d}$, and Cauchy--Schwarz immediately yields
+\[
+  |\hat{d} \cdot e_3|
+  = \frac{|\eta \cdot \hat{d}|}{2 N}
+  \le \frac{|\eta|}{2 N}
+  \le \frac{1}{4} < \frac{1}{3}
+\]
+(matching \texttt{chord\_e3\_component\_le} in \texttt{SlabCounting3D.lean}).
+In particular, $\hat{d}$ and $e_3$ are non-collinear and
+$|\hat{d} \times e_3| = \sqrt{1 - (\hat{d} \cdot e_3)^2} \ge \frac{\sqrt{15}}{4} > \sqrt{8/9} > 0.94$. Thus
+$e_1, e_2, e_3^{\mathrm{loc}}$ are well-defined unit vectors that are mutually orthogonal,
+with $e_2 \cdot e_3 = 0$ and
+\[
+  e_3^{\mathrm{loc}} \cdot e_3
+  = (e_2 \times e_1) \cdot e_3
+  = e_2 \cdot (e_1 \times e_3)
+  = \frac{|\hat{d} \times e_3|^2}{|\hat{d} \times e_3|}
+  = |\hat{d} \times e_3| \ge \frac{\sqrt{15}}{4} > 0.94.
+\]
+
+For~(3), let $y_1, y_2 \in N\Omega_{1/4}(e_3)$. Since $|y_1| = |y_2| = N$, orthogonality
+$(y_1 + y_2) \cdot (y_1 - y_2) = 0$ written in the orthonormal basis
+$\{e_1, e_2, e_3^{\mathrm{loc}}\}$ reads
+\begin{equation}\label{eq:slab-orth}
+  (s_1 + s_2)\Delta s + (t_1 + t_2)\Delta t + (w_1 + w_2)\Delta w = 0.
+\end{equation}
+Write $y_1 + y_2 = 2 N e_3 + \delta$ with $\delta := (y_1 - N e_3) + (y_2 - N e_3)$, so
+$|\delta| \le \frac{1}{4} N + \frac{1}{4} N = \frac{1}{2} N$. Projecting onto the local
+basis yields
+\begin{align*}
+  w_1 + w_2 &= 2 N (e_3^{\mathrm{loc}} \cdot e_3) + \delta \cdot e_3^{\mathrm{loc}}
+    \ge 2 N (0.94) - \tfrac{1}{2} N = 1.38 N, \\
+  |s_1 + s_2| &= |2 N (\hat{d} \cdot e_3) + \delta \cdot e_1|
+    \le 2 N \cdot \tfrac{1}{3} + \tfrac{1}{2} N = \tfrac{7}{6} N < 1.38 N, \\
+  |t_1 + t_2| &= |\delta \cdot e_2| \le \tfrac{1}{2} N < 1.38 N,
+\end{align*}
+where we used $e_2 \cdot e_3 = 0$ in the last line. Dividing~\eqref{eq:slab-orth} by
+$w_1 + w_2 > 0$ gives
+\[
+  |\Delta w|
+  \le \frac{|s_1 + s_2|}{w_1 + w_2} |\Delta s| + \frac{|t_1 + t_2|}{w_1 + w_2} |\Delta t|
+  \le |\Delta s| + |\Delta t|.
+\]
+Finally, if $y_1, y_2$ lie in the stated slice and $B \ge 1$, then $|\Delta s| \le 8 B$,
+$|\Delta t| \le 1 \le B$, and $|\Delta w| \le 8 B + 1 \le 9 B$, so
+\[
+  |y_1 - y_2|
+  = \sqrt{(\Delta s)^2 + (\Delta t)^2 + (\Delta w)^2}
+  \le \sqrt{64 + 1 + 81}\, B = \sqrt{146}\, B < 14 B \le 64 B. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[3D Spherical Slab Counting for All Chord Lengths]\label{lem:slab-count}
+Assume~\eqref{eq:pack-bound} with $B \ge 1$ and $M \ge 1$. Fix $i, j \in I$ and set
+$D := |b_i - b_j|$.
+\begin{enumerate}
+  \item If $D \le 4 B$, then
+  \[
+    \sum_{k, l \in I} \chi_{ijkl} \le M^2
+    \qquad \text{and} \qquad
+    \sum_{k, l \in I} \chi_{ijkl}\left(\mathbf{1}_{r \le 4 B} + \frac{1}{1 + R}\right)
+      \le 2 M^2.
+  \]
+  \item If $D > 4 B$, then every $(k, l) \in I^2$ with $\chi_{ijkl} = 1$ satisfies
+  $|d \cdot e| \le 4 B D$ for $d := b_i - b_j$ and $e := b_i - b_k$. Covering the
+  transverse coordinate $t' := (b_k - b_i) \cdot e_2 \in [-2 D, 2 D]$ by
+  $\lceil 4 D \rceil \le 6(1 + D)$ slices of diameter at most $14 B \le 64 B$ gives
+  \[
+    \sum_{k, l \in I} \chi_{ijkl} \le 6 M^2 (1 + D)
+    \qquad \text{and} \qquad
+    \sum_{k, l \in I} \chi_{ijkl}\left(\mathbf{1}_{r \le 4 B} + \frac{1}{1 + R}\right)
+      \le 7 M^2.
+  \]
+\end{enumerate}
+In particular, both $\sum_{k,l \in I} \chi_{ijkl} \le 6 M^2 (1 + D)$ and
+$\sum_{k,l \in I} \omega_{ijkl} \le 7 M^2$ hold unconditionally for all $i, j \in I$.
+\end{lemma}
+
+\begin{proof}
+Let $d := b_i - b_j$, $e := b_i - b_k$, and let $K := \{ k \in I : \exists\, l \in I \text{ with } \chi_{ijkl} = 1 \}$.
+Whenever $\chi_{ijkl} = 1$, pick $h, v \in \R^3$ witnessing~\eqref{eq:adm-quad}. Then
+\[
+  |b_l - (b_k - d)| = |(b_k - b_l) - d| \le |(b_k - b_l) - h| + |h - d| \le 2 B \le 64 B,
+\]
+so by~\eqref{eq:pack-bound} there are at most $M$ indices $l \in I$ for each fixed
+$k \in K$; hence $\sum_{k,l \in I} \chi_{ijkl} \le M \cdot (\# K)$. Moreover,
+$|b_k - b_l| \le |d| + |(b_k - b_l) - d| \le D + 2 B$, so $R \le D + 2 B$, and the
+long-horizontal condition $r \le R$ implies
+\begin{equation}\label{eq:e-dist}
+  |e| = |b_i - b_k| \le r \le R \le D + 2 B.
+\end{equation}
+
+\emph{Case 1: $D \le 4 B$.}
+By~\eqref{eq:e-dist}, every $k \in K$ satisfies $|b_k - b_i| \le D + 2 B \le 6 B \le 64 B$,
+so~\eqref{eq:pack-bound} gives $\# K \le M$ and thus
+$\sum_{k,l \in I} \chi_{ijkl} \le M^2$. Since
+$\mathbf{1}_{r \le 4 B} + (1 + R)^{-1} \le 1 + 1 = 2$, it follows immediately that
+$\sum_{k,l \in I} \omega_{ijkl} \le 2 M^2$.
+
+\emph{Case 2: $D > 4 B$.}
+In particular $d \neq 0$, and Lemma~\ref{lem:slab-lip} furnishes the local orthonormal
+frame $\{e_1, e_2, e_3^{\mathrm{loc}}\}$ with $e_1 = \hat{d}$. For any $(k, l)$ with
+$\chi_{ijkl} = 1$ and witnesses $h, v$ in~\eqref{eq:adm-quad}, we have
+$|h| \le |d| + |h - d| \le D + B$ and $|e| \le D + 2 B$ by~\eqref{eq:e-dist}. Using the
+exact decomposition
+\[
+  d \cdot e = h \cdot v + e \cdot (d - h) + (e - v) \cdot h,
+\]
+Cauchy--Schwarz together with~\eqref{eq:adm-quad}, $B \ge 1$, and $D > 4 B$ yields
+\[
+  |d \cdot e|
+  \le 2 B + (D + 2 B) B + B (D + B)
+  = 2 B D + 3 B^2 + 2 B
+  \le 2 B D + 5 B^2
+  < 4 B D.
+\]
+Dividing by $D = |d|$ gives $|(b_k - b_i) \cdot e_1| = |e \cdot \hat{d}| \le 4 B$, so the
+first coordinate $s = b_k \cdot e_1$ satisfies $|s - s_0| \le 4 B$ with
+$s_0 := b_i \cdot e_1$. Meanwhile, the transverse coordinate
+$t' := (b_k - b_i) \cdot e_2$ obeys
+\[
+  |t'| \le |b_k - b_i| = |e| \le D + 2 B < 2 D,
+\]
+so $t' \in [-2 D, 2 D]$. Cover $[-2 D, 2 D]$ by the $m := \lceil 4 D \rceil$ closed unit
+intervals $J_n := [-2 D + n, -2 D + n + 1]$ ($n = 0, 1, \dots, m - 1$), and let
+$K_n := \{ k \in K : (b_k - b_i) \cdot e_2 \in J_n \}$. For each nonempty $K_n$, fix a
+representative $k_0 \in K_n$; since every $k \in K_n$ has $|s - s_0| \le 4 B$ and
+$t = b_k \cdot e_2 \in [t_0, t_0 + 1]$ with $t_0 := b_i \cdot e_2 - 2 D + n$,
+Lemma~\ref{lem:slab-lip}(4) gives $|b_k - b_{k_0}| \le 14 B \le 64 B$.
+By~\eqref{eq:pack-bound}, $\# K_n \le M$ for every $n$. Since
+$m = \lceil 4 D \rceil < 4 D + 1 \le 6(1 + D)$, we conclude that
+\[
+  \# K \le \sum_{n=0}^{m-1} \# K_n \le m M \le 6 M (1 + D),
+  \qquad \text{and hence} \qquad
+  \sum_{k, l \in I} \chi_{ijkl} \le M \cdot (\# K) \le 6 M^2 (1 + D).
+\]
+For the weighted sum, split $\omega_{ijkl} = \chi_{ijkl}\mathbf{1}_{r \le 4 B} + \chi_{ijkl}(1 + R)^{-1}$.
+When $r \le 4 B$, both $|b_k - b_i| \le 4 B \le 64 B$ and $|b_l - b_j| \le 4 B \le 64 B$,
+so~\eqref{eq:pack-bound} yields at most $M$ choices for $k$ and independently at most $M$
+choices for $l$, giving $\sum_{k,l \in I} \chi_{ijkl}\mathbf{1}_{r \le 4 B} \le M^2$.
+For the second term, $R \ge D$ implies $(1 + R)^{-1} \le (1 + D)^{-1}$, whence
+\[
+  \sum_{k, l \in I} \frac{\chi_{ijkl}}{1 + R}
+  \le \frac{1}{1 + D} \sum_{k, l \in I} \chi_{ijkl}
+  \le \frac{6 M^2 (1 + D)}{1 + D} = 6 M^2.
+\]
+Adding the two estimates yields $\sum_{k,l \in I} \omega_{ijkl} \le M^2 + 6 M^2 = 7 M^2$.
+\end{proof}
+
+\begin{lemma}[Quadruple Marginalization]\label{lem:marginal}
+Under the assumptions of Lemma~\ref{lem:slab-count}, the quadruple sums
+\[
+  I_1 := \sum_{i,j,k,l \in I} w_{ijkl} \chi_{ijkl}
+  \qquad \text{and} \qquad
+  I_2 := \sum_{i,j,k,l \in I} w_{ijkl} \omega_{ijkl} |x_i|\,|x_l|
+\]
+satisfy
+\[
+  I_1 \le 6 M^2 (2 + V) \qquad \text{and} \qquad I_2 \le 7 M^2 V.
+\]
+\end{lemma}
+
+\begin{proof}
+Observe that $\GG$, $R$, and $r$ are invariant under the involution
+$(i,j,k,l) \mapsto (k,l,i,j)$: replacing $(h, v)$ by $(h, -v)$ preserves~\eqref{eq:adm-quad},
+while $\max(|b_k - b_l|, |b_i - b_j|) = R$ and $\max(|b_k - b_i|, |b_l - b_j|) = r$.
+Hence $\chi_{klij} = \chi_{ijkl}$ and $\omega_{klij} = \omega_{ijkl}$.
+
+For $I_1$, the AM--GM inequality gives
+$w_{ijkl} = \sqrt{q_i q_j}\,\sqrt{q_k q_l} \le \frac{1}{2}(q_i q_j + q_k q_l)$. By the
+symmetry $(i,j) \leftrightarrow (k,l)$ and Lemma~\ref{lem:slab-count},
+\[
+  I_1
+  \le \sum_{i, j \in I} q_i q_j \sum_{k, l \in I} \chi_{ijkl}
+  \le 6 M^2 \sum_{i, j \in I} q_i q_j \bigl(1 + |b_i - b_j|\bigr).
+\]
+Using $\sum_{i,j} q_i q_j |b_i - b_j|^2 = \sum_{i,j} q_i q_j |x_i - x_j|^2 = 2 V$
+(since $\sum_i q_i x_i = 0$) and Cauchy--Schwarz over the probability measure $q_i q_j$,
+we find
+\[
+  \sum_{i, j \in I} q_i q_j |b_i - b_j|
+  \le \left(\sum_{i, j \in I} q_i q_j |b_i - b_j|^2\right)^{1/2}
+  = \sqrt{2 V} \le 1 + V,
+\]
+since $(1 + V)^2 - 2 V = 1 + V^2 \ge 0$. Thus $I_1 \le 6 M^2 (2 + V)$.
+
+For $I_2$, AM--GM yields
+\[
+  w_{ijkl} |x_i|\,|x_l|
+  = \bigl(\sqrt{q_i q_j}\,|x_i|\bigr)\bigl(\sqrt{q_k q_l}\,|x_l|\bigr)
+  \le \frac{1}{2}\bigl(q_i q_j |x_i|^2 + q_k q_l |x_l|^2\bigr).
+\]
+Relabeling $(k,l,i,j) \mapsto (i,j,k,l)$ in the second sum and using
+$\omega_{klij} = \omega_{ijkl}$ together with Lemma~\ref{lem:slab-count}, we obtain
+\begin{align*}
+  I_2
+  &\le \frac{1}{2} \sum_{i, j \in I} q_i q_j |x_i|^2 \sum_{k, l \in I} \omega_{ijkl}
+     + \frac{1}{2} \sum_{i, j \in I} q_i q_j |x_j|^2 \sum_{k, l \in I} \omega_{ijkl} \\
+  &\le \frac{7 M^2}{2} \left(
+       \sum_{i, j \in I} q_i q_j |x_i|^2 + \sum_{i, j \in I} q_i q_j |x_j|^2
+     \right)
+   = 7 M^2 V. \qedhere
+\end{align*}
+\end{proof}
+
+We now turn to the radial component of the three-dimensional spherical reflection
+splitting from Lemma~\ref{lem:refl-3d}. For every pair $i, l \in I$, define the spherical
+chord midpoint
+\[
+  M_{il} := \frac{b_i + b_l}{2}.
+\]
+Because $b_i, b_l \in N\Omega_{\rho_0}(e_3)$ with $\rho_0 \le 1/4$, we have
+$|b_i - b_l| \le 2 \rho_0 N \le \frac{1}{2} N$, and hence
+\begin{equation}\label{eq:midpoint-lower}
+  |M_{il}| = \sqrt{N^2 - \tfrac{1}{4}|b_i - b_l|^2}
+  \ge \sqrt{1 - \rho_0^2}\, N \ge \frac{N}{2} > 0.
+\end{equation}
+Thus the unit radial direction $\hat{M}_{il} := M_{il} / |M_{il}|$ is well defined for all
+$i, l \in I$.
+
+\begin{lemma}[Exact Spherical Chord Identity and Symmetrization Bound]\label{lem:chord-phi}
+Let $\{b_i\}_{i \in I} \subset N\Omega_{\rho_0}(e_3)$ with $0 < \rho_0 \le 1/4$, and
+define $\Phi(i, l) := (M_{il} - c) \cdot \hat{M}_{il}$ for $i, l \in I$. Then:
+\begin{enumerate}
+  \item For all $i, l \in I$, the exact spherical chord identities
+  \[
+    2 (x_i \cdot M_{il}) = 2 (x_l \cdot M_{il}) = x_i \cdot x_l + V
+  \]
+  hold. In particular,
+  \[
+    \Phi(i, l)
+    = \frac{x_i \cdot x_l + V}{2 |M_{il}|}
+    = |M_{il}| - c \cdot \hat{M}_{il}
+    \qquad \text{and} \qquad
+    (x_i \cdot \hat{M}_{il})(x_l \cdot \hat{M}_{il}) = \Phi(i, l)^2.
+  \]
+  \item For any kernel $G_{ijkl} \in \R$ satisfying $G_{jilk} = G_{ijkl}$,
+  \begin{equation}\label{eq:phi-symm}
+    2 \sum_{i,j,k,l \in I} w_{ijkl} G_{ijkl} \Phi(i,l)^2
+    = 2 \sum_{i,j,k,l \in I} w_{ijkl} G_{ijkl} \Phi(i,l)\Phi(j,k)
+      + \sum_{i,j,k,l \in I} w_{ijkl} G_{ijkl} \bigl(\Phi(i,l) - \Phi(j,k)\bigr)^2.
+  \end{equation}
+  \item For all $i, j, k, l \in I$, the exact algebraic difference identity
+  \begin{equation}\label{eq:phi-diff-exact}
+    \Phi(i,l) - \Phi(j,k)
+    = \frac{1}{2}\bigl(|M_{il}| - |M_{jk}|\bigr)\bigl(1 + \hat{M}_{il}\cdot\hat{M}_{jk}\bigr)
+      - \left(c - \frac{M_{il} + M_{jk}}{2}\right)\cdot\bigl(\hat{M}_{il} - \hat{M}_{jk}\bigr)
+  \end{equation}
+  holds. Consequently, for every admissible quadruple $(i, j, k, l) \in \GG$,
+  \[
+    \bigl|\Phi(i,l) - \Phi(j,k)\bigr|
+    \le B + (2 \rho_0 N)\frac{2 B}{N}
+    = (1 + 4 \rho_0) B \le 2 B.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), expand $x_i \cdot x_l = (b_i - c) \cdot (b_l - c)$ and use $|b_i|^2 = N^2$ and
+$V = N^2 - |c|^2$:
+\[
+  2 (x_i \cdot M_{il})
+  = (b_i - c) \cdot (b_i + b_l)
+  = |b_i|^2 + b_i \cdot b_l - c \cdot b_i - c \cdot b_l
+  = (b_i - c) \cdot (b_l - c) + N^2 - |c|^2
+  = x_i \cdot x_l + V.
+\]
+Swapping $i$ and $l$ gives $2(x_l \cdot M_{il}) = x_i \cdot x_l + V$. Averaging the two
+identities yields $2((M_{il} - c)\cdot M_{il}) = x_i \cdot x_l + V$; dividing by
+$2|M_{il}|$ gives
+\[
+  x_i \cdot \hat{M}_{il} = x_l \cdot \hat{M}_{il}
+  = \Phi(i,l) = \frac{x_i \cdot x_l + V}{2 |M_{il}|}
+  = |M_{il}| - c \cdot \hat{M}_{il},
+\]
+and multiplying the first two equalities produces
+$(x_i \cdot \hat{M}_{il})(x_l \cdot \hat{M}_{il}) = \Phi(i,l)^2$.
+
+For~(2), since $w_{jilk} = w_{ijkl}$ and $G_{jilk} = G_{ijkl}$, relabeling via the
+involution $(i,j,k,l) \mapsto (j,i,l,k)$ (which exchanges $(i,l) \leftrightarrow (j,k)$)
+shows that $\sum w_{ijkl} G_{ijkl} \Phi(i,l)^2 = \sum w_{ijkl} G_{ijkl} \Phi(j,k)^2$. Combining this
+with the elementary identity $a^2 + b^2 = 2 a b + (a - b)^2$ gives~\eqref{eq:phi-symm}.
+
+For~(3), expand the right-hand side of~\eqref{eq:phi-diff-exact} using
+$M_{il} = |M_{il}| \hat{M}_{il}$ and $M_{jk} = |M_{jk}| \hat{M}_{jk}$:
+\begin{align*}
+  \frac{1}{2}\bigl(M_{il} + M_{jk}\bigr)\cdot\bigl(\hat{M}_{il} - \hat{M}_{jk}\bigr)
+  &= \frac{1}{2}\Bigl(|M_{il}| - |M_{il}|(\hat{M}_{il}\cdot\hat{M}_{jk})
+     + |M_{jk}|(\hat{M}_{il}\cdot\hat{M}_{jk}) - |M_{jk}|\Bigr) \\
+  &= \frac{1}{2}\bigl(|M_{il}| - |M_{jk}|\bigr)\bigl(1 - \hat{M}_{il}\cdot\hat{M}_{jk}\bigr).
+\end{align*}
+Adding $\frac{1}{2}(|M_{il}| - |M_{jk}|)(1 + \hat{M}_{il}\cdot\hat{M}_{jk}) - c\cdot(\hat{M}_{il} - \hat{M}_{jk})$
+cancels the $\hat{M}_{il}\cdot\hat{M}_{jk}$ terms and yields
+$(|M_{il}| - c\cdot\hat{M}_{il}) - (|M_{jk}| - c\cdot\hat{M}_{jk}) = \Phi(i,l) - \Phi(j,k)$,
+proving~\eqref{eq:phi-diff-exact}.
+
+Now let $(i,j,k,l) \in \GG$ with witnesses $h, v$ in~\eqref{eq:adm-quad}. Then
+\[
+  |M_{il} - M_{jk}|
+  = \frac{1}{2}\bigl|(b_i - b_j) - (b_k - b_l)\bigr|
+  \le \frac{1}{2}\bigl(|(b_i - b_j) - h| + |h - (b_k - b_l)|\bigr)
+  \le B.
+\]
+Hence the first term in~\eqref{eq:phi-diff-exact} has modulus at most
+$\frac{1}{2} |M_{il} - M_{jk}| \cdot 2 \le B$. For the unit-vector difference, the
+identity
+\[
+  4 |M_{il} - M_{jk}|^2 - \bigl(|M_{il}| + |M_{jk}|\bigr)^2 |\hat{M}_{il} - \hat{M}_{jk}|^2
+  = 2\bigl(1 + \hat{M}_{il}\cdot\hat{M}_{jk}\bigr)\bigl(|M_{il}| - |M_{jk}|\bigr)^2 \ge 0
+\]
+together with~\eqref{eq:midpoint-lower} ($|M_{il}| + |M_{jk}| \ge N$) implies
+\[
+  |\hat{M}_{il} - \hat{M}_{jk}|
+  \le \frac{2 |M_{il} - M_{jk}|}{|M_{il}| + |M_{jk}|}
+  \le \frac{2 B}{N}.
+\]
+Finally, both $c = \sum_m q_m b_m$ and $\frac{1}{2}(M_{il} + M_{jk}) = \frac{1}{4}(b_i + b_j + b_k + b_l)$
+lie in the convex hull of $\{b_m\}_{m \in I} \subset B(N e_3, \rho_0 N)$, so
+$|c - \frac{1}{2}(M_{il} + M_{jk})| \le 2 \rho_0 N$. Applying Cauchy--Schwarz to the
+second term of~\eqref{eq:phi-diff-exact} and using $\rho_0 \le 1/4$ gives
+\[
+  \bigl|\Phi(i,l) - \Phi(j,k)\bigr|
+  \le B + (2 \rho_0 N)\frac{2 B}{N}
+  = (1 + 4 \rho_0) B \le 2 B. \qedhere
+\]
+\end{proof}
+
+We now close the symmetrized main radial term appearing on the right-hand side
+of~\eqref{eq:phi-symm} via an unconditionally convergent binomial power-series expansion.
+For functions $\{g_i\}_{i \in I}$ with $\supp \wh{g_i} \subset B(b_i, B)$ and
+$\|g_i\|_{L^4(\R^3)} = 1$, recall that the spherical decoupling constant
+$D := D_{\mathcal{S}}(I, B)$ satisfies
+\begin{equation}\label{eq:dec-const-use}
+  \left\|\sum_{i \in I} \alpha_i g_i\right\|_{L^4(\R^3)}
+  \le D \left(\sum_{i \in I} |\alpha_i|^2\right)^{1/2}
+  \qquad \text{for all } \{\alpha_i\}_{i \in I} \subset \C,
+\end{equation}
+and note that $D \le (\# I)^{1/2} < \infty$ by the triangle inequality and
+Cauchy--Schwarz. With $G_{ijkl} := \operatorname{Re}\langle g_i g_l, g_j g_k \rangle_{L^2(\R^3)}$,
+the symmetrized radial energy is
+\[
+  \mathcal{M}_{\mathrm{rad}}
+  := 2 \sum_{i,j,k,l \in I} w_{ijkl} G_{ijkl} \Phi(i,l)\Phi(j,k)
+  = 2 \left\|\sum_{i, l \in I} \sqrt{q_i q_l}\,\Phi(i,l)\, g_i g_l\right\|_{L^2(\R^3)}^2.
+\]
+
+\begin{proposition}[Convergent Binomial Power-Series Radial Self-Bootstrap]\label{prop:radial-bootstrap}
+Let $\{b_i\}_{i \in I} \subset N\Omega_{\rho_0}(e_3)$ with $0 < \rho_0 \le 1/4$, and let
+$\{g_i\}_{i \in I}$ satisfy~\eqref{eq:dec-const-use} with $D := D_{\mathcal{S}}(I, B) < \infty$.
+Then:
+\begin{enumerate}
+  \item The centroid variance satisfies $V \le \rho_0^2 N^2$.
+  \item The $L^2(\R^3)$ radial sum obeys
+  \[
+    \left\|\sum_{i, l \in I} \sqrt{q_i q_l}\,\Phi(i,l)\, g_i g_l\right\|_{L^2(\R^3)}
+    \le \frac{V D^2}{N} \sum_{m=0}^{\infty} (8 \rho_0^2)^m
+    \le \frac{2 V D^2}{N}.
+  \]
+  \item Consequently,
+  \[
+    \mathcal{M}_{\mathrm{rad}}
+    \le \frac{8 V^2 D^4}{N^2}
+    \le 8 \rho_0^2 D^4 V.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), since $\sum_{i \in I} q_i (b_i - c) = 0$, expanding
+$b_i - N e_3 = (b_i - c) + (c - N e_3)$ yields the centroid variance minimization identity
+\[
+  V = \sum_{i \in I} q_i |b_i - c|^2
+  = \sum_{i \in I} q_i |b_i - N e_3|^2 - |c - N e_3|^2
+  \le \sum_{i \in I} q_i |b_i - N e_3|^2
+  \le \rho_0^2 N^2.
+\]
+
+For~(2), set $a_i := x_i / (2 N) \in \R^3$ for each $i \in I$. Since
+$|b_i - N e_3| \le \rho_0 N$ and $|c - N e_3| \le \rho_0 N$, we have
+$|x_i| \le 2 \rho_0 N$, so $|a_i| \le \rho_0 \le 1/4$. Moreover,
+$b_i - b_l = x_i - x_l = 2 N (a_i - a_l)$ obeys $|a_i - a_l| \le \rho_0 \le 1/4$, and
+\[
+  |M_{il}| = \sqrt{N^2 - \tfrac{1}{4}|b_i - b_l|^2} = N \sqrt{1 - |a_i - a_l|^2}.
+\]
+By Lemma~\ref{lem:chord-phi}(1) and the binomial expansion
+$(1 - u)^{-1/2} = \sum_{m=0}^{\infty} \binom{2 m}{m} 4^{-m} u^m$ (convergent for $|u| < 1$),
+\begin{equation}\label{eq:phi-series}
+  \Phi(i,l)
+  = \frac{V + \sum_{\mu=1}^{3} x_{i,\mu} x_{l,\mu}}{2 N}
+    \sum_{m=0}^{\infty} \binom{2 m}{m} 4^{-m}
+    \left(|a_i|^2 + |a_l|^2 - 2 \sum_{\nu=1}^{3} a_{i,\nu} a_{l,\nu}\right)^m.
+\end{equation}
+For each $m \ge 0$, expanding the $m$-th power into its $5^m$ separable monomials (grouped
+by multi-indices $\mathbf{k} = (k_1, k_2, k_3, k_4, k_5) \in \Z_{\ge 0}^5$ with
+$k_1 + \dots + k_5 = m$) yields
+\[
+  \left(|a_i|^2 + |a_l|^2 - 2 \sum_{\nu=1}^{3} a_{i,\nu} a_{l,\nu}\right)^m
+  = \sum_{|\mathbf{k}| = m} C_{\mathbf{k}}\, \psi_{i,\mathbf{k}}\, \tilde{\psi}_{l,\mathbf{k}},
+\]
+where
+\[
+  \psi_{i,\mathbf{k}} := |a_i|^{2 k_1} a_{i,1}^{k_3} a_{i,2}^{k_4} a_{i,3}^{k_5}, \qquad
+  \tilde{\psi}_{l,\mathbf{k}} := |a_l|^{2 k_2} a_{l,1}^{k_3} a_{l,2}^{k_4} a_{l,3}^{k_5},
+\]
+and the multinomial coefficients satisfy
+$\sum_{|\mathbf{k}| = m} |C_{\mathbf{k}}| = (1 + 1 + 2 + 2 + 2)^m = 8^m$.
+Setting $p_{\mathbf{k}} := 2 k_1 + k_3 + k_4 + k_5$ and
+$\tilde{p}_{\mathbf{k}} := 2 k_2 + k_3 + k_4 + k_5$, we have
+$p_{\mathbf{k}} + \tilde{p}_{\mathbf{k}} = 2 m$, while $|a_i|, |a_l| \le \rho_0$ implies
+$|\psi_{i,\mathbf{k}}| \le \rho_0^{p_{\mathbf{k}}}$ and
+$|\tilde{\psi}_{l,\mathbf{k}}| \le \rho_0^{\tilde{p}_{\mathbf{k}}}$.
+
+For any two scalar sequences $\{u_i\}_{i \in I}$ and $\{v_l\}_{l \in I}$, Cauchy--Schwarz
+in $L^2(\R^3)$ together with~\eqref{eq:dec-const-use} gives the separable bilinear bound
+\begin{align*}
+  \left\|\sum_{i, l \in I} \sqrt{q_i q_l}\, u_i v_l\, g_i g_l\right\|_{L^2(\R^3)}
+  &\le \left\|\sum_{i \in I} \sqrt{q_i}\, u_i g_i\right\|_{L^4(\R^3)}
+       \left\|\sum_{l \in I} \sqrt{q_l}\, v_l g_l\right\|_{L^4(\R^3)} \\
+  &\le D^2 \left(\sum_{i \in I} q_i |u_i|^2\right)^{1/2}
+           \left(\sum_{l \in I} q_l |v_l|^2\right)^{1/2}.
+\end{align*}
+Applying this to $u_i = \psi_{i,\mathbf{k}}$, $v_l = \tilde{\psi}_{l,\mathbf{k}}$ gives
+\[
+  \frac{V}{2 N}
+  \left\|\sum_{i, l \in I} \sqrt{q_i q_l}\,\psi_{i,\mathbf{k}} \tilde{\psi}_{l,\mathbf{k}}\, g_i g_l\right\|_{L^2(\R^3)}
+  \le \frac{V D^2}{2 N}\, \rho_0^{p_{\mathbf{k}} + \tilde{p}_{\mathbf{k}}}
+  = \frac{V D^2}{2 N}\, \rho_0^{2 m}.
+\]
+Similarly, for each coordinate $\mu \in \{1, 2, 3\}$, applying the separable bound to
+$u_i = x_{i,\mu} \psi_{i,\mathbf{k}}$ and $v_l = x_{l,\mu} \tilde{\psi}_{l,\mathbf{k}}$
+and summing over $\mu = 1, 2, 3$ yields
+\begin{align*}
+  \frac{1}{2 N} \sum_{\mu=1}^{3}
+  \left\|\sum_{i, l \in I} \sqrt{q_i q_l}\, x_{i,\mu} x_{l,\mu}\, \psi_{i,\mathbf{k}} \tilde{\psi}_{l,\mathbf{k}}\, g_i g_l\right\|_{L^2(\R^3)}
+  &\le \frac{D^2 \rho_0^{2 m}}{2 N} \sum_{\mu=1}^{3} \sum_{i \in I} q_i x_{i,\mu}^2
+   = \frac{V D^2}{2 N}\, \rho_0^{2 m}.
+\end{align*}
+Adding the two contributions, using $\binom{2 m}{m} 4^{-m} \le 1$, and summing
+over $|\mathbf{k}| = m$ and $m \ge 0$ in~\eqref{eq:phi-series} (the series converges
+absolutely in $L^2(\R^3)$ because $I$ is finite, $D < \infty$, and
+$8 \rho_0^2 \le 1/2 < 1$), we obtain
+\[
+  \left\|\sum_{i, l \in I} \sqrt{q_i q_l}\,\Phi(i,l)\, g_i g_l\right\|_{L^2(\R^3)}
+  \le \sum_{m=0}^{\infty} \binom{2 m}{m} 4^{-m} \sum_{|\mathbf{k}| = m} |C_{\mathbf{k}}|
+      \cdot \frac{V D^2}{N}\, \rho_0^{2 m}
+  \le \frac{V D^2}{N} \sum_{m=0}^{\infty} (8 \rho_0^2)^m
+  \le \frac{2 V D^2}{N},
+\]
+where the final inequality uses $\sum_{m=0}^{\infty} (8 \rho_0^2)^m = (1 - 8 \rho_0^2)^{-1} \le 2$
+for $\rho_0 \le 1/4$.
+
+For~(3), squaring the estimate in~(2), multiplying by $2$, and invoking $V \le \rho_0^2 N^2$
+from~(1) gives
+\[
+  \mathcal{M}_{\mathrm{rad}}
+  = 2 \left\|\sum_{i, l \in I} \sqrt{q_i q_l}\,\Phi(i,l)\, g_i g_l\right\|_{L^2(\R^3)}^2
+  \le \frac{8 V^2 D^4}{N^2}
+  \le 8 \rho_0^2 D^4 V. \qedhere
+\]
+\end{proof}
+
+\section{Proofs of Theorems~\ref{thm:cap-entropy} and~\ref{thm:main-sphere}}\label{sec:proof-main}
+
+We now assemble the three-dimensional variational engine of
+Sections~\ref{sec:variational}--\ref{sec:slab-bootstrap} with the Fourier-analytic
+disintegration and Schwartz mollification arguments to prove Theorem~\ref{thm:cap-entropy},
+and then deduce all three parts of Theorem~\ref{thm:main-sphere} via constant-$1$
+coarse-scale iteration, step-$2\delta$ grid embedding, and affine ellipsoid scaling.
+
+\subsection{Finite Gram disintegration and packing stability}\label{subsec:disint-pack}
+
+To bridge Plancherel's theorem on $\R^3$ to the finite-row Gram matrix framework of
+Section~\ref{sec:variational}, we invoke the measurable support-partition disintegration
+of~\cite[Lemma~4.1]{LaiXu2026}, adapted verbatim to full three-dimensional frequency
+differences $h_\alpha = -z_\alpha \in \R^3$.
+
+\begin{lemma}[Finite measurable Gram disintegration in $\R^3$]\label{lem:gram-disint}
+Let $N \ge 1$, $B \ge 1$, and let $\{b_i\}_{i\in I} \subset N\Sbb^2$ be a finite family of
+centers. Suppose $\{g_i\}_{i\in I}$ are Schwartz functions on $\R^3$ satisfying
+$\|g_i\|_{L^4(\R^3)} \le 1$ and $\supp \wh{g}_i \subset \CC_B(b_i)$ for all $i \in I$.
+Then there exist a finite set $\mathcal{A}$, real numbers $(a_{\alpha,ij})_{\alpha\in\mathcal{A},\,i,j\in I}$,
+and vectors $(h_\alpha)_{\alpha\in\mathcal{A}} \subset \R^3$ such that
+$G_{ijkl} := \sum_{\alpha\in\mathcal{A}} a_{\alpha,ij} a_{\alpha,kl}$ satisfies
+\begin{equation}\label{eq:gram-planch}
+ G_{ijkl} = \operatorname{Re}\int_{\R^3} g_i \overline{g_j}\,\overline{g_k} g_l \,dX,
+ \qquad \Bigl\|\sum_{i\in I}\sqrt{q_i}\, g_i\Bigr\|_{L^4(\R^3)}^4
+ = \sum_{i,j,k,l\in I} w_{ijkl}(q)\, G_{ijkl}
+\end{equation}
+for all $q \in \Delta_I$, together with the symmetry and diagonal bounds~\eqref{eq:gram-sym}
+and the 3D row condition~\eqref{eq:adm-3d} for every $\alpha \in \mathcal{A}$.
+\end{lemma}
+
+\begin{proof}
+Set $u_{ij} := \mathcal{F}^{-1}(g_i \overline{g_j}) \in \mathcal{S}(\R^3)$ for
+$(i,j) \in P := I \times I$. Partition $\R^3$ into the finitely many measurable level sets
+$\Omega_S := \{z \in \R^3 : \{p \in P : u_p(z) \ne 0\} = S\}$ ($S \subseteq P$). On each
+$\Omega_S$, the real linear span $E_S := \operatorname{span}_{\R}\{u_p|_{\Omega_S} : p \in P\}$
+equipped with the inner product $\langle f, g \rangle_S := \operatorname{Re}\int_{\Omega_S} f\overline{g}\,dz$
+has finite dimension $m_S \le \#S$. Choosing an orthonormal basis $e_{S,1}, \dots, e_{S,m_S}$
+of $E_S$ and setting $a_{(S,r),p} := \langle u_p|_{\Omega_S}, e_{S,r}\rangle_S$ gives, by
+Plancherel's theorem and orthogonality of $\{\Omega_S\}$,
+\[
+ \sum_{\alpha=(S,r)} a_{\alpha,ij} a_{\alpha,kl}
+ = \operatorname{Re}\int_{\R^3} u_{ij}(z)\overline{u_{kl}(z)}\,dz
+ = \operatorname{Re}\int_{\R^3} g_i \overline{g_j}\,\overline{g_k} g_l\,dX = G_{ijkl}.
+\]
+The symmetries $G_{ijkl} = G_{ikjl} = G_{jilk}$ and H\"older's bound
+$G_{ijij} = \int |g_i|^2 |g_j|^2 \le \|g_i\|_4^2 \|g_j\|_4^2 \le 1$, combined with
+Cauchy--Schwarz across $\alpha \in \mathcal{A}$:
+\[
+ \sum_{\alpha\in\mathcal{A}} |a_{\alpha,ij} a_{\alpha,kl}|
+ \le \Bigl(\sum_{\alpha\in\mathcal{A}} a_{\alpha,ij}^2\Bigr)^{1/2}
+     \Bigl(\sum_{\alpha\in\mathcal{A}} a_{\alpha,kl}^2\Bigr)^{1/2}
+ = G_{ijij}^{1/2} G_{klkl}^{1/2} \le 1,
+\]
+verify all parts of~\eqref{eq:gram-sym}.
+For each nonempty $\Omega_S$ with $m_S > 0$, select a single point $z_S \in \Omega_S$ and
+put $h_{(S,r)} := -z_S \in \R^3$. Whenever $a_{\alpha,ij} a_{\alpha,kl} \ne 0$ with
+$\alpha = (S,r)$, both $u_{ij}(z_S)$ and $u_{kl}(z_S)$ are nonzero. Since
+$u_{ij}(z_S) = \int_{\R^3} \wh{g}_i(\zeta)\,\overline{\wh{g}_j(\zeta + z_S)}\,d\zeta$,
+there exist $\zeta_1 \in \CC_B(b_i)$, $\zeta_2 = \zeta_1 + z_S \in \CC_B(b_j)$,
+$\zeta_3 \in \CC_B(b_k)$, and $\zeta_4 = \zeta_3 + z_S \in \CC_B(b_l)$. These four points
+satisfy $\zeta_1 - \zeta_2 = \zeta_3 - \zeta_4 = -z_S = h_\alpha$. Setting
+$v := \zeta_1 - \zeta_3 = \zeta_2 - \zeta_4$ and $m := (\zeta_1+\zeta_4)/2 = (\zeta_2+\zeta_3)/2$,
+the cap inequalities $|\zeta_a - b_{\cdot}| \le B/2$ and Lemma~\ref{lem:pol-3d} verify every
+condition of~\eqref{eq:adm-3d}.
+\end{proof}
+
+To pass from Schwartz functions to arbitrary $L^4(\R^3)$ functions by slightly enlarging
+the caps from $A$ to $B > A$ without increasing the packing constant $M$, we record the
+following elementary compactness fact (using finiteness of $I$ and closedness of balls).
+
+\begin{lemma}[Closed-ball packing stability]\label{lem:enlarge-packing}
+Let $I$ be a finite index set, $A \ge 1$, $M \ge 1$, and $\{b_i\}_{i\in I} \subset \R^3$
+satisfy $\#\{i \in I : |b_i - y| \le 64A\} \le M$ for all $y \in \R^3$. Then there exists
+$B_0 > A$ such that
+\[
+ \#\bigl\{i \in I : |b_i - y| \le 64B\bigr\} \le M
+ \qquad \text{for all } y \in \R^3 \text{ and all } B \in (A, B_0).
+\]
+\end{lemma}
+
+\begin{proof}
+If $\#I \le M$, take $B_0 = 2A$. Otherwise, let $\mathcal{J}$ be the nonempty finite
+collection of all subsets $J \subseteq I$ of cardinality $M + 1$. For each
+$J \in \mathcal{J}$, the continuous function $y \mapsto r_J(y) := \max_{i\in J} |b_i - y|$
+satisfies $r_J(y) \to \infty$ as $|y| \to \infty$, hence attains a global minimum
+$r^*(J) := \min_{y\in\R^3} r_J(y)$ at some point $y_J \in \R^3$. By the packing hypothesis
+at $y = y_J$, the closed ball $\overline{B(y_J, 64A)}$ contains at most $M$ elements of
+$I$ and hence cannot contain $J$, so $r^*(J) > 64A$. Setting
+$B_0 := \min_{J\in\mathcal{J}} r^*(J)/64 > A$ (minimum of finitely many numbers strictly
+greater than $64A$), no closed ball of radius $64B < 64 B_0$ can contain any $(M+1)$-subset
+of $I$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:cap-entropy}}\label{subsec:proof-cap-entropy}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cap-entropy}]
+Let $I$ be finite with $\{b_i\}_{i\in I} \subset N\Omega_{\rho_0}(e_3)$, packing bound $M$
+at radius $64A$, and $\rho_0 \le \min\bigl(1/4,\, (6\sqrt{1 + \log(\#I)})^{-1}\bigr)$.
+By Lemma~\ref{lem:enlarge-packing}, choose $B_0 > A$ preserving the packing bound $M$ at
+radius $64B$ for every $B \in (A, B_0)$. Fix $B \in (A, B_0)$.
+
+\medskip
+\noindent\emph{Step 1: The trivial small-radius regime $N < 4B$.}
+If $N < 4B$, then every $b_i \in N\Omega_{\rho_0}(e_3)$ satisfies
+$|b_i - N e_3| \le \rho_0 N < B \le 64B$, so all centers lie in a single ball of radius
+$64B$ and $\#I \le M$. By the triangle and Cauchy--Schwarz inequalities, for any
+$f_i \in L^4(\R^3)$,
+\[
+ \Bigl\|\sum_{i\in I} f_i\Bigr\|_4^4
+ \le \Bigl(\sum_{i\in I} \|f_i\|_4\Bigr)^4
+ \le (\#I)^2 \Bigl(\sum_{i\in I} \|f_i\|_4^2\Bigr)^2
+ \le M^2 \mu^2 \le 2248 B^2 M^2 (1 + \HH(q)) \mu^2.
+\]
+
+\medskip
+\noindent\emph{Step 2: Self-bootstrapping entropy bound for Schwartz families ($N \ge 4B$).}
+Assume $N \ge 4B$, and define the finite Schwartz decoupling constant
+\[
+ D := D_{\mathcal{S}}(I, B) := \sup\left\{
+  \frac{\|\sum_{i\in I} h_i\|_{L^4(\R^3)}}{(\sum_{i\in I}\|h_i\|_{L^4(\R^3)}^2)^{1/2}}
+  :\; h_i \in \mathcal{S}(\R^3),\; \supp\wh{h}_i \subset \CC_B(b_i),\;
+  \sum_{i\in I}\|h_i\|_4^2 > 0
+ \right\}.
+\]
+Because $I$ is finite, $1 \le D \le (\#I)^{1/2} < \infty$ unconditionally before any
+bootstrapping. Fix any Schwartz functions $\{g_i\}_{i\in I}$ with $\|g_i\|_4 \le 1$ and
+$\supp \wh{g}_i \subset \CC_B(b_i)$, and set $F(q) := \|\sum_{i\in I} \sqrt{q_i}\, g_i\|_4^4$
+for $q \in \Delta_I$. Apply Lemma~\ref{lem:gram-disint} to represent $F(q) = \sum w_{ijkl} G_{ijkl}$.
+
+By the exchange symmetry $(i,j,k,l) \mapsto (i,k,j,l)$, the bound $|G_{ijkl}| \le 1$, and
+Lemma~\ref{lem:marginal} (with $I_1 = \sum w_{ijkl}\chi_{ijkl} \le 6M^2(2+V)$ and
+$I_2 = \sum w_{ijkl}\omega_{ijkl}|x_i|\,|x_l| \le 7M^2 V$), we first have
+\[
+ F(q) \le \sum_{\GG} w_{ijkl} \le 2 I_1 \le 12 M^2 (2 + V) = 24 M^2 + 12 M^2 V.
+\]
+Next, drop the nonnegative square $\sum_\alpha |\mathbf{U}_\alpha + \mathbf{W}_\alpha|^2$
+in~\eqref{eq:df-exact-3d}, add and subtract
+$2\sum w_{ijkl} G_{ijkl} (x_i \cdot \hat{M}_{il})(x_l \cdot \hat{M}_{il}) = 2\sum w_{ijkl} G_{ijkl} \Phi(i,l)^2$,
+and substitute~\eqref{eq:uw-delta-err}, Lemma~\ref{lem:thin-rect}, Lemma~\ref{lem:chord-phi},
+and Proposition~\ref{prop:radial-bootstrap}:
+\begin{align*}
+ -\DD F(q)
+ &\le \sum_{\GG} w_{ijkl} |\widetilde{K}_{ijkl}| + 2B^2 \sum_{\GG} w_{ijkl}
+      + \sum_{\GG} w_{ijkl} |G_{ijkl}|\bigl(\Phi(i,l) - \Phi(j,k)\bigr)^2
+      + \mathcal{M}_{\mathrm{rad}}(q) \\
+ &\le 2\sum_{\GG_h} w_{ijkl} |\widetilde{K}_{ijkl}| + (2B^2 + 4B^2)\sum_{\GG} w_{ijkl}
+      + 8\rho_0^2 D^4 V \\
+ &\le 70 B I_2 + 12 B^2 I_1 + 8\rho_0^2 D^4 V.
+\end{align*}
+Inserting $I_1 \le 6M^2(2+V)$, $I_2 \le 7M^2 V$, and $B \le B^2$ (as $B \ge 1$) gives
+\[
+ 12 B^2 I_1 + 70 B I_2
+ \le 144 B^2 M^2 + (72 + 490) B^2 M^2 V
+ \le 562 B^2 M^2 (1 + V).
+\]
+Since also $F(q) \le 24 M^2 + 12 M^2 V \le 562 B^2 M^2 (1 + V)$, both hypotheses
+of Lemma~\ref{lem:entropy-comp}(3) hold on $\Delta_I$ with
+$U := 562 B^2 M^2$ and $W := 562 B^2 M^2 + 8\rho_0^2 D^4$. Therefore, for every
+$q \in \Delta_I$ and every admissible Schwartz family $\{g_i\}$,
+\begin{equation}\label{eq:pre-absorb}
+ F(q) \le 1124 B^2 M^2 \bigl(1 + \HH(q)\bigr) + 16\rho_0^2 D^4 \HH(q).
+\end{equation}
+Since $\HH(q) \le \log(\#I)$ for all $q \in \Delta_I$, taking the supremum over $q \in \Delta_I$
+and all Schwartz $\{g_i\}$ with $\|g_i\|_4 \le 1$ yields
+\[
+ D^4 \le 1124 B^2 M^2\bigl(1 + \log(\#I)\bigr) + 16\rho_0^2 \log(\#I)\, D^4.
+\]
+By hypothesis, $\rho_0 \le (6\sqrt{1 + \log(\#I)})^{-1}$, whence
+$16\rho_0^2 (1 + \log(\#I)) \le 16/36 < 1/2$. Subtracting $\frac{1}{2} D^4$ from both
+sides (justified because $D < \infty$) yields
+\begin{equation}\label{eq:D4-closed}
+ D^4 \le 2248 B^2 M^2 \bigl(1 + \log(\#I)\bigr).
+\end{equation}
+Substituting~\eqref{eq:D4-closed} back into~\eqref{eq:pre-absorb} cancels the factor
+$1 + \log(\#I)$ against $16\rho_0^2 \le \frac{1}{2}(1 + \log(\#I))^{-1}$, yielding the
+sharp Shannon-entropy bound for every admissible Schwartz family and every $q \in \Delta_I$:
+\begin{equation}\label{eq:schwartz-ent}
+ F(q) \le 1124 B^2 M^2 \bigl(1 + \HH(q)\bigr) + 1124 B^2 M^2 \HH(q)
+ \le 2248 B^2 M^2 \bigl(1 + \HH(q)\bigr).
+\end{equation}
+
+\medskip
+\noindent\emph{Step 3: Passage to general $L^4(\R^3)$ functions.}
+Let $f_i \in L^4(\R^3)$ satisfy $\supp\wh{f}_i \subset \CC_A(b_i)$ with
+$\mu = \sum_{i\in I} \|f_i\|_4^2 > 0$ and $q_i = \|f_i\|_4^2/\mu$. Fix $B \in (A, B_0)$
+and choose a nonnegative bump $\phi \in C_c^\infty(\R^3)$ supported in the unit ball with
+$\int_{\R^3} \phi = 1$. Set $\phi_n(z) := n^3 \phi(nz)$, $\psi_n(X) := \wh{\phi_n}(X) = \wh{\phi}(X/n)$,
+and $f_{i,n} := \psi_n f_i$. As in~\cite[Section~4.2]{LaiXu2026}, $|\psi_n| \le 1$ and
+$\psi_n(X) \to 1$ pointwise give $\|f_{i,n}\|_4 \le \|f_i\|_4$ and $f_{i,n} \to f_i$ in
+$L^4(\R^3)$ by dominated convergence; moreover, $f_{i,n}$ has a Schwartz representative
+with $\supp \wh{f_{i,n}} \subset \{z : \operatorname{dist}(z, \CC_A(b_i)) \le 1/n\}$, which
+lies in $\CC_B(b_i)$ for all sufficiently large $n$ (since $I$ is finite and each compact
+set $\CC_A(b_i)$ lies in the interior of $\CC_B(b_i)$). Setting $g_{i,n} := f_{i,n}/\|f_i\|_4$
+when $\|f_i\|_4 > 0$ and $g_{i,n} := 0$ otherwise, we have $\|g_{i,n}\|_4 \le 1$ and
+$\psi_n \sum_i f_i = \sqrt{\mu}\sum_i \sqrt{q_i}\, g_{i,n}$ with the exact same weights
+$q_i$ and entropy $\HH(q)$ independent of $n$. Applying~\eqref{eq:schwartz-ent} gives
+$\|\psi_n \sum_i f_i\|_4^4 \le 2248 B^2 M^2 (1 + \HH(q)) \mu^2$ for all large $n$. Letting
+$n \to \infty$ and then $B \downarrow A$ completes the proof of Theorem~\ref{thm:cap-entropy}.
+\end{proof}
+
+\subsection{Coarse-scale iteration and proof of Theorem~\ref{thm:main-sphere}(a)}\label{subsec:coarse-iter}
+
+\begin{lemma}[Constant-$1$ coarse-scale decoupling]\label{lem:coarse-step}
+Fix $A \ge 4$. Let $\delta \in (0, 1/2)$ and $\rho_0 \in [A\delta, 1/4]$. Then
+\begin{equation}\label{eq:coarse-step}
+ D_{\Sbb^2}(\delta, A) \le D_{\Sbb^2}(\rho_0, A) \cdot D_{\mathrm{cap}}(\rho_0, \delta, A).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $\{x_i\}_{i\in I} \subset \Sbb^2$ be a finite $\delta$-separated set and let
+$f_i \in L^4(\R^3)$ satisfy $\supp \wh{f}_i \subset \mathcal{S}_{\delta, A}(x_i)$. Choose
+a maximal $\rho_0$-separated subset $\{y_j\}_{j\in J} \subset \Sbb^2$. By maximality, for
+every $i \in I$ there exists an index $j(i) \in J$ with $|x_i - y_{j(i)}| \le \rho_0$.
+Partition $I = \bigsqcup_{j\in J} I_j$ with $I_j := \{i \in I : j(i) = j\}$ and put
+$F_j := \sum_{i\in I_j} f_i$. For any $\xi \in \supp\wh{F}_j$, there is $i \in I_j$ with
+$\xi \in \mathcal{S}_{\delta, A}(x_i)$, hence (using $A\delta \le \rho_0$ and $A \ge 4$):
+\[
+ |\xi - y_j| \le |\xi - x_i| + |x_i - y_j| \le \frac{A}{2}\delta + \rho_0
+ \le \frac{3}{2}\rho_0 \le \frac{A}{2}\rho_0, \qquad
+ \bigl||\xi|^2 - 1\bigr| \le A\delta^2 \le A\rho_0^2.
+\]
+Thus $\supp\wh{F}_j \subset \mathcal{S}_{\rho_0, A}(y_j)$ with the exact same parameter $A$.
+Applying $D_{\Sbb^2}(\rho_0, A)$ to $\{F_j\}_{j\in J}$ and $D_{\mathrm{cap}}(\rho_0, \delta, A)$
+to each cap family $\{f_i\}_{i\in I_j}$ (whose centers lie in $\Omega_{\rho_0}(y_j)$) gives
+\[
+ \Bigl\|\sum_{i\in I} f_i\Bigr\|_4
+ = \Bigl\|\sum_{j\in J} F_j\Bigr\|_4
+ \le D_{\Sbb^2}(\rho_0, A)\Bigl(\sum_{j\in J} \|F_j\|_4^2\Bigr)^{1/2}
+ \le D_{\Sbb^2}(\rho_0, A)\, D_{\mathrm{cap}}(\rho_0, \delta, A)
+     \Bigl(\sum_{i\in I} \|f_i\|_4^2\Bigr)^{1/2}. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-sphere}(a)]
+Assume first $A \ge 4$, and set $N := 1/\delta > 2$. For any $\delta$-separated set
+$\{x_i\}_{i\in I} \subset \Omega_{\rho_0}(y_0)$ ($\rho_0 \le 1/4$), rotating $y_0$ to
+$e_3$ and applying isotropic dilation $f_i^{(N)}(X) := f_i(NX)$ preserves the $L^4$
+decoupling ratio and maps $\mathcal{S}_{\delta, A}(x_i)$ into $\CC_A(b_i)$ with
+$1$-separated centers $b_i = N x_i \in N\Omega_{\rho_0}(e_3)$. Because the open balls
+$B(b_i, 1/2)$ are pairwise disjoint in $\R^3$, any closed ball $\overline{B(y, 64A)}$
+contains at most $M_A := (128A + 1)^3$ centers. Moreover, by Lemma~\ref{lem:slab-lip}(1),
+any two distinct points $y_1, y_2 \in N\Omega_{1/4}(e_3)$ satisfy
+$|y_{1,3} - y_{2,3}| \le \frac{1}{4}|y_1 - y_2|$, so
+$|y_1' - y_2'|^2 = |y_1 - y_2|^2 - |y_{1,3} - y_{2,3}|^2 \ge \frac{15}{16}|y_1 - y_2|^2 > \frac{1}{4}|y_1 - y_2|^2$.
+Hence the horizontal projections $\{b_i'\}_{i\in I} \subset B_{\R^2}(0, N/4)$ are
+$\frac{1}{2}$-separated, and the pairwise disjoint open discs $B_{\R^2}(b_i', 1/4) \subset B_{\R^2}(0, N/4 + 1/4)$
+yield $\#I \le (N + 1)^2 \le (4N)^2$ on the cap $N\Omega_{1/4}(e_3)$.
+Hence $\log(\#I) \le 2\log(4N)$.
+
+On the full sphere $\Sbb^2$, for any finite $\delta$-separated subset $\Lambda \subset \Sbb^2$
+($N = \delta^{-1} \ge 2$), the pairwise disjoint open balls $B(Nx, 1/2)$ ($x \in \Lambda$)
+all lie inside the spherical shell $\{\zeta \in \R^3 : N - 1/2 \le |\zeta| \le N + 1/2\}$,
+whose volume ratio to $B(0, 1/2)$ gives
+\[
+ \#\Lambda \le \frac{(N + 1/2)^3 - (N - 1/2)^3}{(1/2)^3} = 24 N^2 + 2 \le 25 N^2.
+\]
+Hence trivial Cauchy--Schwarz over at most $25 N^2$ caps yields
+\begin{equation}\label{eq:full-sphere-triv}
+ D_{\Sbb^2}(1/N, A) \le (\#\Lambda)^{1/2} \le 5 N
+ \qquad \text{for all } N \ge 2.
+\end{equation}
+
+Define the step function $S(N) := 6\sqrt{1 + 2\log(4N)}$ and cap radius
+$\rho_0(N) := S(N)^{-1} \le 1/4$ (since $S(N) \ge 6\sqrt{1 + 2\log 8} > 13 > 4$).
+Theorem~\ref{thm:cap-entropy} with $\HH(q) \le 2\log(4N) \le 6(1 + \log N)$ yields
+\begin{equation}\label{eq:cap-one-step}
+ D_{\mathrm{cap}}\bigl(\rho_0(N), 1/N, A\bigr) \le C_2(A)\,(1 + \log N)^{1/4},
+\end{equation}
+where $C_2(A) := \bigl(2248 \cdot 6 A^2 M_A^2\bigr)^{1/4} \ge 1$.
+Set the explicit stopping threshold
+\[
+ N_{\mathrm{stop}}(A) := \max\bigl(e^{75},\; 144 A^2 \log(64 A^2)\bigr).
+\]
+For every $N \ge e^{75}$, writing $t := \log N \ge 75$ and using $\log 4 < 2$, we have
+$36(1 + 2\log(4N)) < 36(5 + 2t) = 180 + 72t \le t^2$ (since $t^2 - 72t - 180 = (t - 75)(t + 3) + 45 > 0$),
+and therefore the exact crossover inequality
+\begin{equation}\label{eq:step-crossover}
+ S(N) = 6\sqrt{1 + 2\log(4N)} \le \log N < \log(1 + N) = \log^{(1)}(N)
+ \qquad (N \ge e^{75})
+\end{equation}
+holds (formally verified as \texttt{stepScale\_le\_log\_one\_add}). Likewise, since
+$N^2 - 36 A^2(1 + 2\log(4N))$ is strictly increasing for $N \ge 6A$ and positive at
+$N = 144 A^2 \log(64 A^2)$ (for $A \ge 4$), every $N > N_{\mathrm{stop}}(A)$ satisfies
+$N \ge A \cdot S(N)$, i.e.\ $\rho_0(N) = S(N)^{-1} \ge A/N = A\delta$.
+
+For $N \le N_{\mathrm{stop}}(A)$,~\eqref{eq:full-sphere-triv} gives
+$D_{\Sbb^2}(1/N, A) \le 5 N_{\mathrm{stop}}(A) =: C_0(A)$.
+For every $N > N_{\mathrm{stop}}(A)$, Lemma~\ref{lem:coarse-step} and~\eqref{eq:cap-one-step} yield
+\begin{equation}\label{eq:iter-recurrence}
+ D_{\Sbb^2}(1/N, A) \le D_{\Sbb^2}\bigl(1/S(N), A\bigr) \cdot C_2(A)\,(1 + \log N)^{1/4}.
+\end{equation}
+We now deduce all three upper bounds of Theorem~\ref{thm:main-sphere}(a) directly from~\eqref{eq:full-sphere-triv}, \eqref{eq:step-crossover}, and~\eqref{eq:iter-recurrence} (all formally verified in \texttt{IterationAndObstructions.lean}):
+\begin{itemize}
+\item \emph{Iterated $L^*$ product bound~\eqref{eq:main-iterated}:} By induction on $k \ge 0$, whenever $\log^{(k)}(N) \le N_{\mathrm{stop}}(A)$, if $N \le N_{\mathrm{stop}}(A)$ the bound holds trivially since every product factor is at least $1$; if $N > N_{\mathrm{stop}}(A) \ge e^{75}$, then~\eqref{eq:step-crossover} and monotonicity of $\log^{(m)}$ give $S(N) \le \log^{(1)}(N)$, hence $\log^{(k-1)}(S(N)) \le \log^{(k)}(N) \le N_{\mathrm{stop}}(A)$ and $\log^{(j)}(S(N)) \le \log^{(j+1)}(N)$ for every $j \ge 1$. Applying the induction hypothesis at $S(N)$ inside~\eqref{eq:iter-recurrence} and taking $k = L^*(N; N_{\mathrm{stop}}(A))$ yields~\eqref{eq:main-iterated} with $C_1(A) := C_2(A)$ (\texttt{iterated\_log\_Lstar\_product\_bound}).
+\item \emph{Elementary three-step bound~\eqref{eq:main-3step}:} Applying~\eqref{eq:iter-recurrence} at most three times and using~\eqref{eq:full-sphere-triv} (and $S(N) \le 6\sqrt{5}\sqrt{1 + \log N}$ on the terminal step) gives~\eqref{eq:main-3step} without invoking any $\delta^{-\varepsilon}$ decoupling input (\texttt{iterated\_log\_3step\_bound}).
+\item \emph{Arbitrary depth-$r$ bounds~\eqref{eq:main-depth-r}--\eqref{eq:main-depth-r-compact}:} Iterating~\eqref{eq:iter-recurrence} $r + 1$ times via~\eqref{eq:step-crossover} gives
+\[
+ D_{\Sbb^2}(\delta, A)
+ \le C_{r+1}(A)\Bigl(\prod_{j=1}^{r}\bigl(1 + \log^{(j)}(N)\bigr)^{1/4}\Bigr)
+     \bigl(1 + \log^{(r+1)}(N)\bigr)^{1/4}\bigl(1 + \log^{(r+2)}(N)\bigr)^{3/4}.
+\]
+Using $1 + \log u \le (1 + 1/\alpha)u^\alpha$ for any $\alpha > 0$ and $u \ge 1$, the terminal tail is bounded both by $C_{\mathrm{tail}}(1 + \log^{(r+1)}(N))^{1/4+\varepsilon}$ and by $C'_{\mathrm{tail}}(1 + \log^{(r)}(N))^{\varepsilon}$, establishing both~\eqref{eq:main-depth-r} and~\eqref{eq:main-depth-r-compact} (\texttt{iterated\_log\_depth\_r\_eps\_bound}).
+\end{itemize}
+Finally, if $A \in (0, 4)$, then $\mathcal{S}_{\delta, A}(x) \subset \mathcal{S}_{\delta, 4}(x)$ for every $x \in \Sbb^2$, so $D_{\Sbb^2}(\delta, A) \le D_{\Sbb^2}(\delta, 4)$ monotonically.
+\end{proof}
+
+\subsection{Step-$2\delta$ lower bound embedding and ellipsoid invariance}\label{subsec:lb-ellipsoid}
+
+\begin{lemma}[Step-$2\delta$ parabolic grid inside $\Sbb^2$]\label{lem:grid-embed}
+Let $\delta \in (0, 1/4096]$, $A \ge 1$, and $M := \lfloor \frac{1}{16}\delta^{-1/2} \rfloor \ge 4$.
+For each $b = (b_1, b_2) \in \mathcal{B}_M := \{0, 1, \dots, M-1\}^2$, define
+\[
+ a_b := \bigl(2\delta b_1,\, 2\delta b_2,\, 1 - 2\delta^2 |b|^2\bigr) \in \R^3,
+ \qquad x_b := \frac{a_b}{|a_b|} \in \Sbb^2.
+\]
+Then:
+\begin{enumerate}
+\item $|a_b|^2 - 1 = 4\delta^4 |b|^4 \in [0,\, \frac{1}{4096}\delta^2]$ and
+$|a_b - x_b| \le \frac{1}{8192}\delta^2$ for all $b \in \mathcal{B}_M$;
+\item $|x_b - x_{b'}| \ge \delta$ for all distinct $b, b' \in \mathcal{B}_M$ (strict
+$\delta$-separation on $\Sbb^2$);
+\item the closed ball $\overline{B(a_b, \delta^2/100)}$ is contained in
+$\mathcal{S}_{\delta, A}(x_b)$ for every $b \in \mathcal{B}_M$;
+\item $a_{b_1} - a_{b_2} = a_{b_3} - a_{b_4}$ holds if and only if
+$b_1 - b_2 = b_3 - b_4$ and $|b_1|^2 - |b_2|^2 = |b_3|^2 - |b_4|^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Direct expansion gives
+$|a_b|^2 = 4\delta^2|b|^2 + (1 - 2\delta^2|b|^2)^2 = 1 + 4\delta^4|b|^4 \ge 1$.
+Since $|b|^2 = b_1^2 + b_2^2 < 2M^2 \le \frac{1}{128}\delta^{-1}$, we obtain
+$4\delta^4|b|^4 \le 4\delta^4 \cdot \frac{1}{16384}\delta^{-2} = \frac{1}{4096}\delta^2$.
+Because $|a_b| \ge 1$, $|a_b - x_b| = |a_b| - 1 = \frac{|a_b|^2 - 1}{|a_b| + 1} \le \frac{1}{8192}\delta^2$,
+proving~(1). For distinct $b, b' \in \mathcal{B}_M$, the first two coordinates give
+$|a_b - a_{b'}| \ge 2\delta |b - b'| \ge 2\delta$, whence by the triangle inequality
+$|x_b - x_{b'}| \ge |a_b - a_{b'}| - |a_b - x_b| - |a_{b'} - x_{b'}|
+\ge 2\delta - \frac{2}{8192}\delta^2 \ge \delta$, proving~(2).
+For~(3), if $|\xi - a_b| \le \delta^2/100$, then (since $\delta \le 1/4096$ and $A \ge 1$)
+$|\xi - x_b| \le \frac{1}{100}\delta^2 + \frac{1}{8192}\delta^2 < \frac{1}{2}\delta \le \frac{A}{2}\delta$,
+and since $|\xi| + |a_b| \le 3$,
+$||\xi|^2 - 1| \le ||\xi|^2 - |a_b|^2| + ||a_b|^2 - 1| \le 3\cdot\frac{\delta^2}{100} + \frac{\delta^2}{4096} < \delta^2 \le A\delta^2$.
+Finally,~(4) is immediate from the coordinate definition of $a_b$ since $\delta > 0$.
+\end{proof}
+
+\begin{lemma}[Coprime rotated-rectangle count]\label{lem:rect-count}
+For every integer $M \ge 1$, the number $\mathcal{N}_M$ of ordered quadruples
+$(b_1, b_2, b_3, b_4) \in \mathcal{B}_M^4$ satisfying $b_1 - b_2 = b_3 - b_4$ and
+$|b_1|^2 - |b_2|^2 = |b_3|^2 - |b_4|^2$ satisfies
+\[
+ \mathcal{N}_M \ge \frac{M^4(1 + \log M)}{300000}.
+\]
+\end{lemma}
+
+\begin{proof}
+This is~\cite[Lemma~5.2]{LaiXu2026} (formally verified in \texttt{IterationAndObstructions.lean}):
+for $1 \le M < 5$ the $M^4$ degenerate quadruples with $b_1 = b_3, b_2 = b_4$ suffice.
+For $M \ge 5$, choose the largest power of two $B = 2^m$ with $5B \le M < 10B$. For each
+scale $0 \le k \le m$ with $D = 2^k$ and $s = B/D$, the quadruples
+$b_4 = (2B+u, w)$, $b_3 = b_4 + j(a,b)$, $b_2 = b_4 + \ell(-b,a)$, $b_1 = b_4 + j(a,b) + \ell(-b,a)$
+with $0 \le u, w < B$, $D \le a, b < 2D$, $1 \le j, \ell \le s$, and $\gcd(j,\ell) = 1$
+all lie in $\mathcal{B}_M^4$, satisfy $(b_1-b_2)\cdot(b_1-b_3) = 0$, uniquely determine
+$(u,w,a,b,j,\ell)$ via $a = \gcd((b_3-b_4)_1, (b_2-b_4)_2) \in [2^k, 2^{k+1})$, and are
+pairwise disjoint across scales $k$. Since the number of coprime pairs $(j,\ell) \in \{1,\dots,s\}^2$
+is at least $s^2 - \sum_{d=2}^s \lfloor s/d \rfloor^2 \ge \frac{1}{3} s^2$, summing over
+$0 \le k \le m$ yields $\mathcal{N}_M \ge (m+1)B^4/3 \ge M^4(1 + \log M)/300000$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-sphere}(b) and~(c)]
+For~(b), when $\delta \le 1/4096$, let $\{a_b, x_b\}_{b\in\mathcal{B}_M}$ be given by
+Lemma~\ref{lem:grid-embed}. Choose $\varepsilon > 0$ smaller than both $\delta^2/100$ and
+one-fourth the minimum nonzero distance between distinct differences in
+$\{a_b - a_{b'} : b, b' \in \mathcal{B}_M\}$, pick a nonzero $\phi \in C_c^\infty(B(0,\varepsilon))$,
+and set $\wh{g}_b(\xi) := \phi(\xi - a_b)$. By Lemma~\ref{lem:grid-embed}(3),
+$\supp\wh{g}_b \subset \mathcal{S}_{\delta, A}(x_b)$, and by~\cite[Lemma~5.1]{LaiXu2026}
+(disjointness of $\supp\wh{g_b \overline{g_{b'}}}$ for distinct differences),
+\[
+ \frac{\|\sum_{b\in\mathcal{B}_M} g_b\|_4^4}{(\sum_{b\in\mathcal{B}_M} \|g_b\|_4^2)^2}
+ = \frac{\mathcal{N}_M}{M^4} \ge \frac{1 + \log M}{300000}
+\]
+by Lemma~\ref{lem:grid-embed}(4) and Lemma~\ref{lem:rect-count}. Since
+$M = \lfloor \frac{1}{16}\delta^{-1/2} \rfloor \ge \frac{1}{32}\delta^{-1/2}$ for
+$\delta \le 1/4096$ (so $\log(1/\delta) \ge 12\log 2$ gives
+$\log M \ge \frac{1}{2}\log(1/\delta) - 5\log 2 \ge \frac{1}{12}\log(1/\delta)$), we have
+$1 + \log M \ge \frac{1}{16}(1 + \log(1/\delta))$, giving
+$D_{\Sbb^2}(\delta, A) \ge \frac{1}{2}(300000)^{-1/4}(1 + \log(1/\delta))^{1/4}$.
+(For $\delta \in (1/4096, 1/2)$, a single cap already gives $D_{\Sbb^2}(\delta, A) \ge 1$.)
+
+For~(c), let $Q \in \R^{3\times 3}$ be symmetric positive definite with eigenvalues
+$0 < \lambda_{\min} \le \lambda_{\max}$ and condition number $\kappa(Q) = \lambda_{\max}/\lambda_{\min}$.
+Put $T := Q^{1/2} \in \mathrm{GL}_3(\R)$, so $T(\mathcal{E}_Q) = \Sbb^2$. For any
+$Q^{1/2}$-separated set $\Lambda \subset \mathcal{E}_Q$ (so $T(\Lambda) \subset \Sbb^2$ is
+$\delta$-separated) and any $f_y \in L^4(\R^3)$ with $\supp \wh{f}_y \subset \mathcal{S}_{\delta,A}^Q(y) = T^{-1}\mathcal{S}_{\delta,A}(Ty)$,
+setting $f_y^{T}(X) := f_y(T^{\mathsf T} X)$ satisfies
+$\|f_y^{T}\|_4 = |\det T|^{-1/4}\|f_y\|_4$ and $\supp \wh{f_y^{T}} = T(\supp \wh{f}_y) \subset \mathcal{S}_{\delta,A}(Ty)$,
+preserving the $\ell^2 L^4$ decoupling ratio identically and proving $D_{\mathcal{E}_Q}(\delta,A) = D_{\Sbb^2}(\delta,A)$.
+For Euclidean $\delta$-separated centers and Euclidean slabs around $\mathcal{E}_Q$, $T$
+distorts distances and squared norms by factors controlled solely by $\lambda_{\min}$ and
+$\lambda_{\max}$, so partitioning or grouping caps by $O(\kappa(Q))$ factors transfers both
+the upper and lower bounds of parts~(a)--(b) to $\mathcal{E}_Q$ with constants depending
+only on $A$ and $\kappa(Q)$.
+\end{proof}
+
+\section{Geometric Rigidity and Variational Obstructions}\label{sec:obstructions}
+
+The proof of Theorem~\ref{thm:main-sphere} in Sections~\ref{sec:variational}--\ref{sec:proof-main} relies on three geometric mechanisms: (i) lifting the variational perturbation from a two-dimensional coordinate chart to the ambient three-dimensional embedding $\Sbb^2 \subset \R^3$, where every point is umbilic; (ii) localizing to a single cap $\Omega_{\rho_0}(e_3)$ so that antipodal interactions are excluded; and (iii) matching the cap radius $\rho_0 \asymp (\log N)^{-1/2}$ to the radial self-bootstrap of Proposition~\ref{prop:radial-bootstrap}. In this section we prove Theorem~\ref{thm:obstructions}, showing that all three restrictions reflect genuine structural obstructions to the variational Laplacian rather than artifacts of our estimates.
+
+\subsection{Proof of Theorem~\ref{thm:obstructions}(a): Local Anisotropy and Isothermal Necessity}
+
+Let $\Sigma \subset \R^3$ be a smooth strictly convex surface whose second-order Taylor expansion at a point $p_0 \in \Sigma$ in principal coordinates is the elliptic paraboloid
+\[
+  \Sigma_{\kappa_1,\kappa_2}
+  := \Bigl\{\bigl(x,y,\tfrac{1}{2}(\kappa_1 x^2 + \kappa_2 y^2)\bigr) : (x,y) \in \R^2\Bigr\},
+  \qquad \kappa_1,\kappa_2 > 0.
+\]
+We analyze the continuous-limit variational second variation of the four-point additive energy on $\Sigma_{\kappa_1,\kappa_2}$ under a general linear coordinate perturbation $v(x,y) = L(x,y)$ with $L \in \R^{2\times 2}$ invertible. Rescaling to the isothermal coordinates $(\tilde{x},\tilde{y}) = (\sqrt{\kappa_1}\,x, \sqrt{\kappa_2}\,y)$ maps $\Sigma_{\kappa_1,\kappa_2}$ onto the standard isotropic paraboloid $\Pbb^2 = \{(\tilde{x},\tilde{y},\frac{1}{2}(\tilde{x}^2+\tilde{y}^2))\}$ and transforms $v$ into the linear map $\tilde{v}(\tilde{x},\tilde{y}) = \tilde{L}(\tilde{x},\tilde{y})$, where
+\[
+  \tilde{L} = L \operatorname{diag}\!\bigl(\kappa_1^{-1/2}, \kappa_2^{-1/2}\bigr).
+\]
+We drop the tildes and work on $\Pbb^2$ with a general linear perturbation $v(z) = \tilde{L} z$ ($z = (x,y) \in \R^2$).
+
+For a smooth even probability density $p$ on $\R^2$ (so $\int_{\R^2} p(z)\,dz = 1$ and $\int_{\R^2} v(z)p(z)\,dz = 0$), consider the linear probability perturbation $p_t(z) = p(z)(1 + t \cdot v(z))$ for $t \in \R^2$ near $0$. The continuous four-point additive energy on the paraboloid rectangle manifold
+\[
+  \mathcal{R} := \bigl\{(z_1,z_2,z_3,z_4) \in (\R^2)^4 : z_1 + z_3 = z_2 + z_4,\ |z_1|^2 + |z_3|^2 = |z_2|^2 + |z_4|^2\bigr\}
+\]
+is given by
+\[
+  E(p) := \int_{\mathcal{R}} \prod_{j=1}^4 p(z_j)^{1/2}\,d\mu_{\mathcal{R}},
+\]
+where $\mu_{\mathcal{R}}$ is the canonical surface measure on $\mathcal{R}$. Parametrizing $\mathcal{R}$ by the midpoint $m = \frac{1}{2}(z_1+z_3) \in \R^2$, the circumradius $r = |z_1 - m| = |z_2 - m| \in (0,\infty)$, and the independent angles $\theta,\phi \in [0,2\pi)$ via
+\begin{equation}\label{eq:rect-param}
+  z_1 = m + r e_\theta, \qquad z_3 = m - r e_\theta, \qquad
+  z_2 = m + r e_\phi, \qquad z_4 = m - r e_\phi,
+\end{equation}
+with $e_\alpha := (\cos\alpha, \sin\alpha)$, the canonical delta measure $\delta(z_1+z_3-z_2-z_4)\,\delta(|z_1|^2+|z_3|^2-|z_2|^2-|z_4|^2)\,dz_1\,dz_2\,dz_3\,dz_4$ has Jacobian $4$ for $(s,m,u,w) \mapsto (z_1,z_2,z_3,z_4)$ times $\frac{1}{2}\delta(r_1^2-r_2^2) = \frac{1}{4r_1}\delta(r_1-r_2)$, yielding $d\mu_{\mathcal{R}} = r\,dr\,dm\,d\theta\,d\phi$.
+
+At $t = 0$, the Laplacian of $G(t) = \prod_{j=1}^4 (1 + t \cdot v(z_j))^{1/2}$ is
+\[
+  \Delta_t\big|_{t=0} G(t)
+  = \frac{1}{4}\bigl|v(z_1) + v(z_2) + v(z_3) + v(z_4)\bigr|^2
+    - \frac{1}{2}\sum_{j=1}^4 |v(z_j)|^2.
+\]
+Because $v(z) = \tilde{L} z$ is linear, the additive relation $z_1 + z_3 = z_2 + z_4$ implies $v(z_1) + v(z_3) = v(z_2) + v(z_4)$, and therefore the quadratic form collapses exactly to
+\begin{equation}\label{eq:aniso-kernel}
+  K_v(z_1,z_2,z_3,z_4)
+  := \Delta_t\big|_{t=0} G(t)
+  = \langle v(z_1), v(z_3)\rangle + \langle v(z_2), v(z_4)\rangle.
+\end{equation}
+Setting $M := \tilde{L}^T \tilde{L} = \bigl(\begin{smallmatrix} c_1 & c_{12} \\ c_{12} & c_2 \end{smallmatrix}\bigr)$ with $c_1, c_2 > 0$, we expand~\eqref{eq:aniso-kernel} as
+\[
+  K_v = c_1 (x_1 x_3 + x_2 x_4) + c_2 (y_1 y_3 + y_2 y_4)
+        + c_{12}(x_1 y_3 + x_3 y_1 + x_2 y_4 + x_4 y_2).
+\]
+
+Now test this variational Laplacian on the family of centered anisotropic Gaussian probability densities
+\[
+  p_{a,b}(x,y) := \frac{2\sqrt{ab}}{\pi}\,\exp\bigl(-2(a x^2 + b y^2)\bigr),
+  \qquad a,b > 0.
+\]
+Notice that $p_{a,b}$ is invariant under the reflection $(x,y) \mapsto (-x,y)$, which preserves $\mathcal{R}$ and $d\mu_{\mathcal{R}}$ while reversing the sign of $x_1 y_3 + x_3 y_1 + x_2 y_4 + x_4 y_2$; hence the $c_{12}$ cross-term integrates to zero identically. On the parametrization~\eqref{eq:rect-param}, let
+\[
+  C(\theta,\phi) := \cos^2\theta + \cos^2\phi, \qquad
+  S(\theta,\phi) := \sin^2\theta + \sin^2\phi, \qquad
+  W(\theta,\phi) := a C(\theta,\phi) + b S(\theta,\phi).
+\]
+Direct expansion gives
+\[
+  \sum_{j=1}^4 (a x_j^2 + b y_j^2) = 4(a m_x^2 + b m_y^2) + 2 r^2 W(\theta,\phi),
+\]
+together with
+\[
+  x_1 x_3 + x_2 x_4 = 2 m_x^2 - r^2 C(\theta,\phi), \qquad
+  y_1 y_3 + y_2 y_4 = 2 m_y^2 - r^2 S(\theta,\phi).
+\]
+Using the elementary Gaussian integrals
+\[
+  \int_{\R^2} e^{-4(a m_x^2 + b m_y^2)}\,dm = \frac{\pi}{4\sqrt{ab}}, \qquad
+  \int_{\R^2} 2 m_x^2\,e^{-4(a m_x^2 + b m_y^2)}\,dm = \frac{1}{4a}\cdot\frac{\pi}{4\sqrt{ab}},
+\]
+and the radial integrals
+\[
+  \int_0^\infty e^{-2 W r^2}\,r\,dr = \frac{1}{4W}, \qquad
+  \int_0^\infty r^2 e^{-2 W r^2}\,r\,dr = \frac{1}{8W^2},
+\]
+we obtain for every fixed $(\theta,\phi)$ that
+\[
+  \int_{\R^2}\!\int_0^\infty (2 m_x^2 - r^2 C)\,e^{-4(a m_x^2 + b m_y^2) - 2 W r^2}\,r\,dr\,dm
+  = \frac{\pi}{32\sqrt{ab}}\left(\frac{1}{2 a W} - \frac{C}{W^2}\right),
+\]
+and symmetrically with $(a,C)$ replaced by $(b,S)$ for the $y$-component. Since $\cos^2$ and $\sin^2$ are $\pi$-periodic, integrating over $[0,2\pi)^2$ equals $4\iint_{[0,\pi]^2}$. Combining all positive prefactors yields
+\begin{equation}\label{eq:aniso-laplacian}
+  \DD_v E(p_{a,b})
+  = \kappa_{a,b}\,\bigl(c_1 I_x(a,b) + c_2 I_y(a,b)\bigr),
+\end{equation}
+where $\kappa_{a,b} = 2\pi\sqrt{ab} > 0$ and the normalized directional integrals are
+\begin{equation}\label{eq:Ix-Iy-def}
+  I_x(a,b) := \frac{1}{4\pi^2}\int_0^\pi\!\!\int_0^\pi \left(\frac{1}{2 a W} - \frac{C}{W^2}\right) d\theta\,d\phi,
+  \qquad
+  I_y(a,b) := \frac{1}{4\pi^2}\int_0^\pi\!\!\int_0^\pi \left(\frac{1}{2 b W} - \frac{S}{W^2}\right) d\theta\,d\phi.
+\end{equation}
+
+We now establish the exact algebraic balance law and strict sign structure of $I_x(a,b)$ and $I_y(a,b)$. First, because $W = a C + b S > 0$ everywhere, the integrands satisfy the pointwise cancellation
+\begin{equation}\label{eq:pointwise-cancel}
+  a\left(\frac{1}{2 a W} - \frac{C}{W^2}\right) + b\left(\frac{1}{2 b W} - \frac{S}{W^2}\right)
+  = \frac{1}{W} - \frac{a C + b S}{W^2} \equiv 0,
+\end{equation}
+and integrating over $[0,\pi]^2$ gives the exact identity
+\begin{equation}\label{eq:balance-law}
+  a I_x(a,b) + b I_y(a,b) = 0 \qquad \text{for all } a, b > 0.
+\end{equation}
+Second, we prove that $I_x(a,b) + I_y(a,b) > 0$ for all $a \ne b$, and hence $I_x(a,b) < 0 < I_y(a,b)$ whenever $a > b > 0$. Observe the trigonometric identity $C(\theta,\phi) + S(\theta,\phi) \equiv 2$. Together with $a C + b S = W$, this solves linearly for $C$ and $S$ when $a \ne b$:
+\[
+  C = \frac{W - 2b}{a - b}, \qquad S = \frac{2a - W}{a - b}.
+\]
+Substituting $C$ and $S$ into the integrands of~\eqref{eq:Ix-Iy-def} yields the exact pointwise identities
+\begin{align*}
+  \frac{1}{2 a W} - \frac{C}{W^2}
+  &= -\frac{1}{2 a(a - b)}\left(\frac{a + b}{W} - \frac{4ab}{W^2}\right), \\
+  \frac{1}{2 b W} - \frac{S}{W^2}
+  &= +\frac{1}{2 b(a - b)}\left(\frac{a + b}{W} - \frac{4ab}{W^2}\right).
+\end{align*}
+Adding these two identities and averaging over $[0,\pi]^2$ gives
+\begin{equation}\label{eq:Ix-plus-Iy}
+  I_x(a,b) + I_y(a,b) = \frac{1}{8ab}\,J(a,b),
+  \qquad
+  I_x(a,b) = -\frac{1}{8a(a-b)}\,J(a,b),
+\end{equation}
+where, denoting by $\Ebb[\,\cdot\,]$ the uniform average over $(\theta,\phi) \in [0,\pi]^2$,
+\[
+  J(a,b) := \Ebb\left[\frac{a + b}{W} - \frac{4ab}{W^2}\right].
+\]
+Set $P := a + b > 0$, $r := \frac{a - b}{a + b} \in (-1,1) \setminus \{0\}$, and
+\[
+  U(\theta,\phi) := \frac{\cos 2\theta + \cos 2\phi}{2}
+  = \cos(\theta + \phi)\cos(\theta - \phi) \in [-1,1].
+\]
+Then $C = 1 + U$, $S = 1 - U$, $W = P(1 + r U)$, and $4ab = P^2(1 - r^2)$. Consequently,
+\[
+  J(a,b) = \Ebb\left[\frac{1}{1 + r U} - \frac{1 - r^2}{(1 + r U)^2}\right].
+\]
+Since $|r U| \le |r| < 1$, both $(1 + r U)^{-1} = \sum_{k=0}^\infty (-1)^k r^k U^k$ and $(1 + r U)^{-2} = \sum_{k=0}^\infty (-1)^k (k+1) r^k U^k$ converge uniformly on $[0,\pi]^2$. Under the quarter-period shift $(\theta,\phi) \mapsto (\theta + \pi/2, \phi + \pi/2)$, $U$ changes sign, so $\Ebb[U^{2n+1}] = 0$ for all $n \ge 0$. Integrating term by term therefore yields
+\begin{align}
+  J(a,b)
+  &= \sum_{n=0}^\infty r^{2n}\Ebb[U^{2n}]
+     - (1 - r^2)\sum_{n=0}^\infty (2n + 1) r^{2n}\Ebb[U^{2n}] \notag \\
+  &= \sum_{n=1}^\infty r^{2n}\Bigl((2n - 1)\Ebb[U^{2n-2}] - 2n\,\Ebb[U^{2n}]\Bigr). \label{eq:J-series}
+\end{align}
+Because the linear map $(\theta,\phi) \mapsto (\theta + \phi, \theta - \phi)$ preserves normalized Lebesgue measure on the two-torus $(\R/2\pi\Z)^2$, the factors $\cos(\theta+\phi)$ and $\cos(\theta-\phi)$ are independent and identically distributed, so
+\[
+  \Ebb[U^{2n}] = \bigl(\Ebb[\cos^{2n}\alpha]\bigr)^2 = \gamma_n^2,
+  \qquad \gamma_n := \frac{1}{2^{2n}}\binom{2n}{n}.
+\]
+Using the recursion $\gamma_n / \gamma_{n-1} = (2n - 1)/(2n)$ for every $n \ge 1$, each coefficient in~\eqref{eq:J-series} evaluates to
+\[
+  (2n - 1)\gamma_{n-1}^2 - 2n\,\gamma_n^2
+  = (2n - 1)\left(1 - \frac{2n - 1}{2n}\right)\gamma_{n-1}^2
+  = \frac{2n - 1}{2n}\,\gamma_{n-1}^2 > 0.
+\]
+Hence $J(a,b) = \sum_{n=1}^\infty \frac{2n-1}{2n}\gamma_{n-1}^2 r^{2n} > 0$ for every $a \ne b$. By~\eqref{eq:Ix-plus-Iy}, it follows immediately that
+\begin{equation}\label{eq:Ix-Iy-signs}
+  I_x(a,b) + I_y(a,b) > 0 \quad (a \ne b),
+  \qquad\text{and}\qquad
+  I_x(a,b) < 0 < I_y(a,b) \quad (a > b > 0),
+\end{equation}
+with reversed signs for $0 < a < b$.
+
+Finally, substitute $I_y(a,b) = -(a/b)I_x(a,b)$ from~\eqref{eq:balance-law} into~\eqref{eq:aniso-laplacian}:
+\[
+  \DD_v E(p_{a,b}) = \kappa_{a,b}\left(c_1 - c_2\frac{a}{b}\right)I_x(a,b).
+\]
+If $c_1 \ne c_2$---say $\alpha := c_1 / c_2 > 1$---then choosing any aspect ratio $a/b \in (1, \alpha)$ yields simultaneously $I_x(a,b) < 0$ and $c_1 - c_2(a/b) > 0$, so
+\[
+  \DD_v E(p_{a,b}) < 0
+\]
+strictly (and symmetrically, if $c_1 < c_2$, any $a/b \in (\alpha, 1)$ gives $\DD_v E(p_{a,b}) < 0$). As a concrete illustration on the unit sphere $\Sbb^2$ itself, in horizontal orthographic coordinates $z = \sqrt{1 - x^2 - y^2}$ at the point $(1/2, 0, \sqrt{3}/2)$, the Hessian $-D^2 z$ has eigenvalue ratio $(1 - (1/2)^2)^{-1} = 4/3$. Thus the flat two-dimensional perturbation $v(x,y) = (x,y)$ sees effective weights $c_1 / c_2 = 4/3$, and at $a/b = 1.2 \in (1, 4/3)$ produces $I_x + \frac{3}{4} I_y = -0.000216 < 0$ (see Control N1 in Table~\ref{tab:numerics}).
+
+Moreover, since $\Pbb^2$ is rotationally invariant, testing $\DD_v E \ge 0$ against every rotation of the anisotropic Gaussian family $p_{a,b}$ forces the diagonal entries of $R^T \tilde{L}^T \tilde{L} R$ to coincide for every $R \in \mathrm{SO}(2)$, which holds if and only if $\tilde{L}^T \tilde{L} = \lambda I_2$ for some $\lambda > 0$. Returning to the original coordinates of $\Sigma_{\kappa_1,\kappa_2}$, this is equivalent to
+\[
+  L^T L = \lambda \begin{pmatrix} \kappa_1 & 0 \\ 0 & \kappa_2 \end{pmatrix}
+  = \lambda\,\mathrm{II}_{\Sigma_{\kappa_1,\kappa_2}}.
+\]
+That is, non-negativity of $\DD_v E$ across all Gaussian densities holds if and only if the linear perturbation $v(x,y) = L(x,y)$ induces a pullback metric conformal to the second fundamental form $\mathrm{II}_\Sigma$. This proves Theorem~\ref{thm:obstructions}(a). \hfill$\square$
+
+\begin{remark}[Scope of the Darboux Obstruction for Linear Perturbations]\label{rem:darboux-linear}
+It is important to state the geometric scope of Theorem~\ref{thm:obstructions}(a) with precision. On any smooth strictly convex surface $\Sigma \subset \R^3$, the second fundamental form $\mathrm{II}_\Sigma$ is a smooth positive-definite Riemannian metric, so classical theorems of Gauss and Darboux~\cite{Darboux1896} guarantee the local existence of \emph{nonlinear} isothermal coordinates $u : U \to \R^2$ satisfying $u^* g_{\mathrm{Eucl}} = \lambda\,\mathrm{II}_\Sigma$. However, the collapse of the second-variation kernel in~\eqref{eq:aniso-kernel} requires $v(z_1) + v(z_3) = v(z_2) + v(z_4)$ on all frequency-sum quadruples $z_1 + z_3 = z_2 + z_4$, a linearity property that nonlinear coordinate maps fail to preserve. Thus Theorem~\ref{thm:obstructions}(a) is strictly an obstruction to \emph{linear coordinate perturbations} $v(x,y) = L(x,y)$: a single constant linear map $L$ satisfies $L^T L = \lambda(p)\,\mathrm{II}_\Sigma(p)$ across an open cap only when $\mathrm{II}_\Sigma$ has constant conformal class in linear coordinates (as on elliptic paraboloids, or on $\Sbb^2$ after lifting to ambient $\R^3$ where $\mathrm{II}_{\Sbb^2} = \mathrm{I}_{\Sbb^2}$).
+\end{remark}
+
+\subsection{Proof of Theorem~\ref{thm:obstructions}(b): Full-Sphere Antipodal Obstruction}\label{subsec:antipodal}
+
+Let $\delta = N^{-1} \in (0, 2^{-16}]$, and set the admissible cap radius
+\[
+  \rho := \frac{1}{8}\,N^{-1/2} = \frac{1}{8}\,\delta^{1/2}.
+\]
+Let $B_+ := \Omega_\rho(e_3) = \{x \in \Sbb^2 : |x - e_3| \le \rho\}$ and let $B_- := -B_+ = \Omega_\rho(-e_3)$ be its antipodal cap. Set $M := \lfloor \frac{1}{16} N^{1/2} \rfloor \ge 16$, and consider the centered $M \times M$ index set
+\[
+  I_M := \Bigl\{k - \frac{M - 1}{2} : k \in \{0, 1, \dots, M - 1\}\Bigr\}^2 \subset \Bigl(\frac{1}{2}\Z\Bigr)^2.
+\]
+Note that for every pair $\alpha, \beta \in I_M$, the difference $\alpha - \beta$ lies in $\Z^2$, and every $(\alpha_1, \alpha_2) \in I_M$ satisfies $|\alpha_1|, |\alpha_2| \le \frac{M}{2} \le \frac{1}{32} N^{1/2}$.
+
+For each $\alpha = (\alpha_1, \alpha_2) \in I_M$, define the embedded parabolic grid point and its radial projection onto $\Sbb^2$ by
+\[
+  a_\alpha := \bigl(2\delta\alpha_1,\; 2\delta\alpha_2,\; 1 - 2\delta^2(\alpha_1^2 + \alpha_2^2)\bigr),
+  \qquad
+  x_\alpha := \frac{a_\alpha}{|a_\alpha|} \in \Sbb^2.
+\]
+By Lemma~\ref{lem:grid-embed}, the set $X_+ := \{x_\alpha : \alpha \in I_M\}$ is strictly $\delta$-separated on $\Sbb^2$, every point satisfies $|a_\alpha|^2 - 1 = 4\delta^4(\alpha_1^2+\alpha_2^2)^2 \le \frac{1}{4096}\delta^2$, and the small ball $B(a_\alpha, \delta^2/100)$ is contained inside the cap $\mathcal{S}_{\delta,4}(x_\alpha)$. Moreover, since $|2\delta\alpha_\nu| \le \frac{1}{16} N^{-1/2}$ ($\nu=1,2$), we have
+\[
+  |a_\alpha - e_3|^2 = 4\delta^2(\alpha_1^2 + \alpha_2^2) + 4\delta^4(\alpha_1^2 + \alpha_2^2)^2
+  \le \frac{1}{128} N^{-1} + \frac{1}{65536} N^{-2} < \frac{1}{64} N^{-1} = \rho^2,
+\]
+and radial projection onto $\Sbb^2$ contracts distance to $e_3$ up to $O(\delta^2)$, so $X_+ \subset B_+$. Let $X_- := -X_+ \subset B_-$, and set $X := X_+ \cup X_-$, which is a $\delta$-separated subset of $\Sbb^2$ of cardinality $2 M^2$.
+
+Fix a smooth, even, non-negative bump function $\phi \in C_c^\infty(B(0, 1/100))$ normalized so that its inverse Fourier transform obeys $\|\check{\phi}\|_{L^4(\R^3)} = 1$. For each $x = x_\alpha \in X_+$, define the $L^4$-unit wave packet $f_x$ by $\wh{f}_x(\xi) := \delta^{-9/2}\phi(\delta^{-2}(\xi - a_\alpha))$, which is supported in $B(a_\alpha, \delta^2/100) \subset \mathcal{S}_{\delta,4}(x)$ and satisfies $\|f_x\|_{L^4(\R^3)} = \|\check{\phi}\|_{L^4(\R^3)} = 1$. For each antipodal point $-x \in X_-$, impose the conjugate-symmetric phase assignment
+\[
+  f_{-x}(t) := \overline{f_x(t)},
+  \qquad\text{so that}\qquad
+  \wh{f}_{-x}(\xi) = \overline{\wh{f}_x(-\xi)} = \wh{f}_x(-\xi) \ge 0
+\]
+is supported in $B(-a_\alpha, \delta^2/100) \subset \mathcal{S}_{\delta,4}(-x)$ with $\|f_{-x}\|_{L^4(\R^3)} = 1$. Equip $X$ with the symmetric uniform probability distribution
+\[
+  p := \frac{1}{2}\operatorname{unif}(X_+) + \frac{1}{2}\operatorname{unif}(X_-),
+\]
+so $p(x) = (2 M^2)^{-1}$ for every $x \in X$. By exact antipodal symmetry $X_- = -X_+$, the barycenter and three-dimensional variance of $p$ on $\Sbb^2$ are
+\[
+  c = \sum_{x \in X} p(x)\,x = 0,
+  \qquad
+  \sigma_3^2 = \sum_{x \in X} p(x)\,|x - c|^2 = \sum_{x \in X} p(x)\,|x|^2 = 1.
+\]
+
+Consider now the normalized three-dimensional variational Laplacian of the $L^4$ energy functional $F(p) = \sum_{x_1,x_2,x_3,x_4 \in X} (p_1 p_2 p_3 p_4)^{1/2} w(x_1,x_2,x_3,x_4)$, where $w(x_1,x_2,x_3,x_4) := \int_{\R^3} f_{x_1}\overline{f_{x_2}} f_{x_3}\overline{f_{x_4}}\,dt$ (which is everywhere non-negative by Plancherel since $\wh{f}_x \ge 0$). By Lemma~\ref{lem:entropy-comp}(1) (with slots $3 \leftrightarrow 4$ exchanged),
+\[
+  \DD F(p) = \sum_{x_1,x_2,x_3,x_4 \in X} (p_1 p_2 p_3 p_4)^{1/2}\,
+    \Bigl(x_1 \cdot x_3 + x_2 \cdot x_4 - \frac{1}{4}|x_1 + x_3 - x_2 - x_4|^2\Bigr)\, w(x_1,x_2,x_3,x_4).
+\]
+By Plancherel, $w(x_1,x_2,x_3,x_4) = 0$ unless $(\mathcal{S}_{\delta,4}(x_1) + \mathcal{S}_{\delta,4}(x_3)) \cap (\mathcal{S}_{\delta,4}(x_2) + \mathcal{S}_{\delta,4}(x_4)) \ne \emptyset$; in fact, on the narrower bump supports $B(\pm a_\alpha, \delta^2/100)$, every non-vanishing quadruple obeys $|x_1 + x_3 - x_2 - x_4| = O(\delta^2)$, so the non-positive defect term $-\frac{1}{4}|x_1 + x_3 - x_2 - x_4|^2$ lies in $[-O(\delta^4), 0]$ (strictly $o(\rho^2)$ and strictly reinforcing negativity). Writing $\epsilon_j \in \{+1,-1\}$ for the cap index with $x_j \in X_{\epsilon_j}$, every point in $\mathcal{S}_{\delta,4}(x_j)$ lies within $O(\rho)$ of $\epsilon_j e_3$, so any non-vanishing interaction requires
+\[
+  |(\epsilon_1 + \epsilon_3 - \epsilon_2 - \epsilon_4) e_3| = O(\rho + \delta) \ll 1,
+\]
+forcing $\epsilon_1 + \epsilon_3 = \epsilon_2 + \epsilon_4$. Exactly six sign blocks $(\epsilon_1, \epsilon_2, \epsilon_3, \epsilon_4) \in \{+1,-1\}^4$ satisfy this relation:
+\begin{enumerate}
+  \item \emph{Two same-cap blocks}: $(+,+,+,+)$ and $(-,-,-,-)$. For every quadruple $(x_1,x_2,x_3,x_4) \in X_+^4$, since $|x_j| = 1$ and $|x_j - e_3| \le \rho$, the triangle inequality gives $|x_1 - x_3| \le 2\rho$, hence $0 \le 1 - x_1 \cdot x_3 = \frac{1}{2}|x_1 - x_3|^2 \le 2\rho^2$, and therefore
+  \begin{equation}\label{eq:antipodal-dot-err}
+    \bigl|(x_1 \cdot x_3 + x_2 \cdot x_4) - 2\bigr| \le 4\rho^2.
+  \end{equation}
+  Moreover, since $\wh{f}_x \ge 0$, every overlap $w(x_1,x_2,x_3,x_4) \ge 0$. Defining the single-cap normalized energy
+  \[
+    E_{B_+} := M^{-4} \sum_{x_1,x_2,x_3,x_4 \in X_+} w(x_1,x_2,x_3,x_4),
+  \]
+  and using $(p_1 p_2 p_3 p_4)^{1/2} = \frac{1}{4} M^{-4}$, each of the two same-cap blocks contributes
+  \[
+    \frac{1}{4}\bigl(2 + O(\rho^2)\bigr) E_{B_+} = +\frac{1}{2} E_{B_+} + O(\rho^2 E_{B_+}),
+  \]
+  where the implicit error is bounded in magnitude by $\rho^2 E_{B_+}$.
+
+  \item \emph{Four antipodal mixed blocks}: $(+,+,-,-)$, $(+,-,-,+)$, $(-,+,+,-)$, and $(-,-,+,+)$. Consider first $(+,+,-,-)$: write $x_3 = -y_3$ and $x_4 = -y_4$ with $x_1,x_2,y_3,y_4 \in X_+$. By our conjugate-symmetric assignment $f_{-y} = \overline{f_y}$,
+  \[
+    w(x_1,x_2,-y_3,-y_4)
+    = \int_{\R^3} f_{x_1}\overline{f_{x_2}}\,\overline{f_{y_3}}\,f_{y_4}\,dt
+    = \int_{\R^3} f_{x_1}\overline{f_{x_2}}\,f_{y_4}\overline{f_{y_3}}\,dt
+    = w(x_1,x_2,y_4,y_3) \ge 0.
+  \]
+  Meanwhile, the dot-product kernel reverses sign:
+  \[
+    x_1 \cdot (-y_3) + x_2 \cdot (-y_4) = -(x_1 \cdot y_3 + x_2 \cdot y_4) = -2 + O(\rho^2),
+  \]
+  again with error bounded by $4\rho^2$ via~\eqref{eq:antipodal-dot-err}. Summing over $(x_1,x_2,y_3,y_4) \in X_+^4$ therefore gives
+  \[
+    \frac{1}{4}\bigl(-2 + O(\rho^2)\bigr) E_{B_+} = -\frac{1}{2} E_{B_+} + O(\rho^2 E_{B_+}).
+  \]
+  The remaining three mixed blocks $(+,-,-,+)$, $(-,+,+,-)$, and $(-,-,+,+)$ follow identically by permuting conjugates: for example, $w(x_1,-y_2,-y_3,x_4) = \int f_{x_1} f_{y_2} \overline{f_{y_3}} \overline{f_{x_4}} = w(x_1,y_3,y_2,x_4)$ with kernel $-x_1 \cdot y_3 - y_2 \cdot x_4 = -2 + O(\rho^2)$. Thus all four mixed blocks together contribute
+  \[
+    4 \times \left(-\frac{1}{2} E_{B_+} + O(\rho^2 E_{B_+})\right) = -2 E_{B_+} + O(\rho^2 E_{B_+}).
+  \]
+\end{enumerate}
+
+Summing all six blocks (with explicit total perturbation error at most $6 \cdot \frac{1}{4} \cdot 4\rho^2 E_{B_+} = 6\rho^2 E_{B_+}$, or $4\rho^2 E_{B_+}$ when the same-cap and mixed-cap signs partially cancel because $1 - x_1\cdot x_3 \ge 0$), we obtain
+\[
+  \DD F(p)
+  = \left(\frac{1}{2} + \frac{1}{2} - 2\right) E_{B_+} + O(\rho^2 E_{B_+})
+  = -E_{B_+} + O(\rho^2 E_{B_+}).
+\]
+Since $\rho = \frac{1}{8} N^{-1/2} \le 2^{-11}$, the error (including the non-positive $-\frac{1}{4}|x_1+x_3-x_2-x_4|^2$ contribution) is negligible and $\DD F(p) \le -\frac{3}{4} E_{B_+}$. Finally, because $I_M$ is a translate of $\{0,\dots,M-1\}^2$, every integer rectangle $\alpha_1 + \alpha_3 = \alpha_2 + \alpha_4$, $|\alpha_1|^2 + |\alpha_3|^2 = |\alpha_2|^2 + |\alpha_4|^2$ in $I_M^4$ produces an exact frequency identity $a_{\alpha_1} + a_{\alpha_3} = a_{\alpha_2} + a_{\alpha_4}$, contributing $w(x_{\alpha_1},x_{\alpha_2},x_{\alpha_3},x_{\alpha_4}) = \|\check{\phi}\|_{L^4(\R^3)}^4 = 1$ identically. By Lemma~\ref{lem:rect-count}, there are at least $c_1 M^4 \log M$ such rectangles, so
+\[
+  E_{B_+} \ge c_1 \log M \ge c_2 \log N.
+\]
+Hence $\DD F(p) / \sigma_3^2 = \DD F(p) \le -c \log N \to -\infty$ as $N = \delta^{-1} \to \infty$, proving Theorem~\ref{thm:obstructions}(b). \hfill$\square$
+
+\subsection{Proof of Theorem~\ref{thm:obstructions}(c): Single-Ring Negativity and Radial Tightness}
+
+We prove both halves of Theorem~\ref{thm:obstructions}(c) purely analytically.
+
+\medskip
+\noindent\textbf{Part (i): Analytic single-ring pointwise negativity.}
+Fix any colatitude $\theta \in (0, \pi/2]$, and consider the latitude circle
+\[
+  S_\theta := \bigl\{(\sin\theta\cos\phi,\; \sin\theta\sin\phi,\; \cos\theta) : \phi \in [0, 2\pi)\bigr\} \subset \Omega_\theta(e_3) \subset \Sbb^2.
+\]
+(Indeed, every $x \in S_\theta$ satisfies $|x - e_3| = 2\sin(\theta/2) \le \theta$.) Let $p$ be the uniform probability measure on $S_\theta$, or its discrete realization as the uniform probability measure on a regular $2K$-gon $G_{2K} \subset S_\theta$ ($K \ge 2$). By rotational symmetry, the barycenter is $c = (0, 0, \cos\theta)$, so every centered point $u(x) := x - c$ lies in the horizontal plane $\{z = 0\}$ with constant length $|u(x)| = \sin\theta$.
+
+Suppose $(x_1, x_2, x_3, x_4) \in S_\theta^4$ is any non-degenerate spherical rectangle, i.e., $x_1 + x_3 = x_2 + x_4$ with $\{x_1, x_3\} \ne \{x_2, x_4\}$. Write $M := \frac{1}{2}(x_1 + x_3) = \frac{1}{2}(x_2 + x_4)$. Since $|x_j - c|^2 = \sin^2\theta$ for all $j = 1,2,3,4$, subtraction gives
+\[
+  (x_1 - x_3) \cdot (M - c) = \frac{1}{2}\bigl(|x_1 - c|^2 - |x_3 - c|^2\bigr) = 0,
+  \qquad
+  (x_2 - x_4) \cdot (M - c) = 0.
+\]
+If $M \ne c$, then both chords $x_1 x_3$ and $x_2 x_4$ lie on the unique horizontal line through $M$ orthogonal to $M - c$, which intersects the circle $S_\theta$ in at most two points, contradicting $\{x_1, x_3\} \ne \{x_2, x_4\}$. Therefore $M = c$ identically, meaning $x_1 + x_3 = x_2 + x_4 = 2c$, or equivalently $u_3 = -u_1$ and $u_4 = -u_2$. Consequently,
+\begin{equation}\label{eq:ring-pointwise}
+  u_1 \cdot u_3 + u_2 \cdot u_4 = -|u_1|^2 - |u_2|^2 = -2\sin^2\theta < 0
+\end{equation}
+pointwise everywhere on the non-degenerate rectangle locus of $S_\theta^4$.
+
+For the discrete regular $2K$-gon $G_{2K}$ (which is $\delta$-separated whenever $\delta \le \frac{\pi\sin\theta}{2K}$), inclusion-exclusion over all exact additive quadruples $x_1 + x_3 = x_2 + x_4$ in $G_{2K}^4$ gives an exact closed form even including diagonal tuples: the diagonal sum ($x_1=x_2, x_3=x_4$) is $2\sum_{x_1,x_3} u_1 \cdot u_3 = 2|\sum_x u(x)|^2 = 0$; the anti-diagonal sum ($x_1=x_4, x_2=x_3$) similarly vanishes; subtracting the $2K$ overcounted constant tuples $x_1=x_2=x_3=x_4$ (each contributing $+2\sin^2\theta$) and adding the $2K(2K-2)$ non-degenerate diametral tuples (each contributing $-2\sin^2\theta$ by~\eqref{eq:ring-pointwise}) yields
+\[
+  \frac{1}{(2K)^2}\sum_{\substack{x_1,x_2,x_3,x_4 \in G_{2K} \\ x_1 + x_3 = x_2 + x_4}} (u_1 \cdot u_3 + u_2 \cdot u_4)
+  = \frac{-4K\sin^2\theta - 4K(2K-2)\sin^2\theta}{4K^2}
+  = -\frac{2K - 1}{K}\sin^2\theta < 0
+\]
+for every $K \ge 2$, converging to $-2\sin^2\theta < 0$ as $K \to \infty$. Thus global positivity of the three-dimensional variational Laplacian fails on every single cap $\Omega_\theta(e_3)$ of fixed radius $\theta > 0$.
+
+\medskip
+\noindent\textbf{Part (ii): Analytic parabolic-grid radial tightness.}
+We next show that the cap-radius threshold $\rho_0 \asymp (\log N)^{-1/2}$ arising from the radial self-bootstrap (Proposition~\ref{prop:radial-bootstrap}) is sharp for the three-dimensional variational Laplacian. Recall from Lemma~\ref{lem:refl-3d}, Lemma~\ref{lem:chord-phi}, and Section~\ref{sec:slab-bootstrap} that on the rescaled cap $N\Omega_{\rho_0}(e_3)$, decomposing the 3D reflection kernel separates the positive tangential terms from the subtracted unsymmetrized radial mass term
+\[
+  \widetilde{\mathcal{M}}_{\mathrm{rad}}(p)
+  := \sum_{b_1,b_2,b_3,b_4} (p_1 p_2 p_3 p_4)^{1/2}\,w(b_1,b_2,b_3,b_4)\,
+     \Bigl((x_1 \cdot \widehat{M}_{13})(x_3 \cdot \widehat{M}_{13})
+           + (x_2 \cdot \widehat{M}_{24})(x_4 \cdot \widehat{M}_{24})\Bigr)
+   = 2\sum_{b_1,b_2,b_3,b_4} (p_1 p_2 p_3 p_4)^{1/2}\,w(b_1,b_2,b_3,b_4)\,\Phi(1,3)^2,
+\]
+where $x_j := b_j - c$, $M_{ij} := \frac{1}{2}(b_i + b_j)$, and $\widehat{M}_{ij} := M_{ij}/|M_{ij}|$. By Lemma~\ref{lem:chord-phi}(2), $\widetilde{\mathcal{M}}_{\mathrm{rad}}(p)$ equals the symmetrized radial energy $\mathcal{M}_{\mathrm{rad}}(p) = 2\sum (p_1 p_2 p_3 p_4)^{1/2} w\,\Phi(1,3)\Phi(2,4)$ plus the discrepancy $\sum (p_1 p_2 p_3 p_4)^{1/2} w\,(\Phi(1,3) - \Phi(2,4))^2$, while Proposition~\ref{prop:radial-bootstrap} bounds $\mathcal{M}_{\mathrm{rad}}(p) \le 8\rho_0^2 D^4 V$ with $V := N^2 - |c|^2 = \sum_b p(b)|b - c|^2$.
+
+Let $N = \delta^{-1} \ge 2^{16}$ and let $\rho_0 \in [\delta^{1/2}, 1/4]$ be arbitrary. Set $\theta_0 := \frac{3}{4}\rho_0 \in (0, \frac{3}{16}]$ and $\rho := \frac{1}{8} N^{-1/2} \le \frac{1}{8}\rho_0 = \frac{1}{6}\theta_0$. Consider the two symmetric centers on $\Sbb^2$,
+\[
+  q_1 := (\sin\theta_0,\, 0,\, \cos\theta_0), \qquad q_2 := (-\sin\theta_0,\, 0,\, \cos\theta_0),
+\]
+and the orthonormal tangent frame at $q_1$ given by $e_1 := (\cos\theta_0, 0, -\sin\theta_0)$ and $e_2 := (0, 1, 0)$. Using the centered $M \times M$ index set $I_M$ from Subsection~\ref{subsec:antipodal} with $M := \lfloor \frac{1}{16} N^{1/2} \rfloor$, place a copy of the step-$2\delta$ parabolic grid in the tangent chart at $q_1$:
+\[
+  a_\alpha^{(1)} := q_1 + 2\delta\alpha_1 e_1 + 2\delta\alpha_2 e_2 - 2\delta^2(\alpha_1^2 + \alpha_2^2)\,q_1,
+  \qquad
+  u_\alpha^{(1)} := \frac{a_\alpha^{(1)}}{|a_\alpha^{(1)}|} \in B(q_1, \rho) \subset \Sbb^2.
+\]
+Let $X_1 := \{u_\alpha^{(1)} : \alpha \in I_M\}$, and let $X_2 \subset B(q_2, \rho)$ be the reflection of $X_1$ across the $yz$-plane, $(u_1, u_2, u_3) \mapsto (-u_1, u_2, u_3)$.
+
+We verify four properties of the symmetric two-grid distribution $p := \frac{1}{2}\operatorname{unif}(N X_1) + \frac{1}{2}\operatorname{unif}(N X_2)$ equipped with $L^4$-unit smooth non-negative real bump packets
+\[
+  \wh{f}_b(\xi) := \delta^{-9/4}\phi\bigl(\delta^{-1}(\xi - N a_\alpha^{(j)})\bigr) \ge 0
+  \qquad (\|\check{\phi}\|_{L^4(\R^3)} = 1),
+\]
+supported in $B(N a_\alpha^{(j)}, \frac{1}{100}\delta)$: by Fourier inversion ($d\xi = \delta^3 d\eta$), $f_b(t) = \delta^{3/4} e^{2\pi i t \cdot N a_\alpha^{(j)}} \check{\phi}(\delta t)$, so $\|f_b\|_{L^4(\R^3)}^4 = \delta^3 \int_{\R^3} |\check{\phi}(\delta t)|^4\,dt = \|\check{\phi}\|_{L^4(\R^3)}^4 = 1$, and therefore $w(b_1,b_2,b_3,b_4) = 1$ identically on every exact additive rectangle:
+\begin{enumerate}
+  \item \emph{Cap containment and separation.} For every $u \in X_1 \cup X_2$,
+  \[
+    |u - e_3| \le |q_1 - e_3| + |u - q_1| \le \theta_0 + \rho \le \frac{3}{4}\rho_0 + \frac{1}{8}\rho_0 = \frac{7}{8}\rho_0 < \rho_0,
+  \]
+  so $N X_1 \cup N X_2 \subset N\Omega_{\rho_0}(e_3)$. Moreover, $|q_1 - q_2| = 2\sin\theta_0 \ge \frac{45}{32}\rho_0 > 8\rho$, so $B(q_1,\rho)$ and $B(q_2,\rho)$ are disjoint and the union $X_1 \cup X_2$ is strictly $\delta$-separated by Lemma~\ref{lem:grid-embed}.
+
+  \item \emph{Barycenter and radial variance.} Because $I_M$ is invariant under $(\alpha_1,\alpha_2) \mapsto (-\alpha_1,-\alpha_2)$, the averages of $u \cdot e_1$ and $u \cdot e_2$ over $u \in X_1$ vanish identically. Hence the barycenter of $X_1$ equals $\eta q_1$ with $\eta := |X_1|^{-1}\sum_{u \in X_1} (u \cdot q_1) \in [1 - \frac{1}{2}\rho^2, 1]$. By $yz$-reflection symmetry, the barycenter of $p$ is
+  \[
+    c = N \eta (0,\, 0,\, \cos\theta_0),
+  \]
+  and therefore the radial variance $V = N^2 - |c|^2 = N^2(1 - \eta^2\cos^2\theta_0)$ satisfies
+  \[
+    V \ge N^2\sin^2\theta_0 \ge \frac{1}{4}\rho_0^2 N^2
+  \]
+  (using $\sin\theta_0 \ge \frac{15}{16}\theta_0 = \frac{45}{64}\rho_0 > \frac{1}{2}\rho_0$ for $\theta_0 \le \frac{3}{16}$).
+
+  \item \emph{Pointwise positivity of the radial projection on $(N X_1)^4$.} For every $b_1, b_3 \in N X_1 \subset B(N q_1, N\rho)$, we have $|b_1 - b_3| \le 2 N\rho$ and
+  \[
+    |x_1| = |b_1 - c| \ge |N q_1 - c| - N\rho \ge N\sin\theta_0 - N\rho.
+  \]
+  Since $\rho \le \frac{1}{6}\theta_0 \le \frac{1}{5}\sin\theta_0$, polarization yields
+  \[
+    x_1 \cdot x_3
+    = \frac{1}{2}\bigl(|x_1|^2 + |x_3|^2 - |b_1 - b_3|^2\bigr)
+    \ge N^2(\sin\theta_0 - \rho)^2 - 2 N^2\rho^2
+    \ge \left(\frac{16}{25} - \frac{2}{25}\right) N^2\sin^2\theta_0 > 0.
+  \]
+  Substituting $x_1 \cdot x_3 > 0$ and $|M_{13}| \le N$ into the exact Chord Identity (Lemma~\ref{lem:chord-phi}) gives
+  \[
+    x_1 \cdot \widehat{M}_{13} = x_3 \cdot \widehat{M}_{13}
+    = \frac{x_1 \cdot x_3 + V}{2|M_{13}|}
+    \ge \frac{V}{2N}.
+  \]
+
+  \item \emph{Lower bound on $\widetilde{\mathcal{M}}_{\mathrm{rad}}(p)$ and $\mathcal{M}_{\mathrm{rad}}(p)$.} By Lemma~\ref{lem:chord-phi}, for \emph{every} quadruple $(b_1,b_2,b_3,b_4) \in (N X_1 \cup N X_2)^4$, we have $x_1 \cdot \widehat{M}_{13} = x_3 \cdot \widehat{M}_{13}$ and $x_2 \cdot \widehat{M}_{24} = x_4 \cdot \widehat{M}_{24}$, so the radial factor $(x_1 \cdot \widehat{M}_{13})^2 + (x_2 \cdot \widehat{M}_{24})^2$ is non-negative everywhere. Since $\wh{f}_b \ge 0$, every overlap weight $w(b_1,b_2,b_3,b_4) \ge 0$ is also non-negative. Dropping all mixed tuples and retaining only $(N X_1)^4 \cup (N X_2)^4$ yields
+  \[
+    \widetilde{\mathcal{M}}_{\mathrm{rad}}(p)
+    \ge 2 \cdot \frac{1}{4} \cdot 2\left(\frac{V}{2N}\right)^2 E(X_1)
+    = \frac{V}{4 N^2}\,E(X_1)\,V
+    \ge \frac{1}{16}\rho_0^2\,E(X_1)\,V.
+  \]
+  By Lemmas~\ref{lem:grid-embed} and~\ref{lem:rect-count}, $E(X_1) \ge c_1 \log M \ge c_2 \log N$, and thus $\widetilde{\mathcal{M}}_{\mathrm{rad}}(p) \ge c\,\rho_0^2 (\log N)\,V$. Moreover, on the narrow bump supports $B(N a_\alpha^{(j)}, \frac{1}{100}\delta)$, every non-vanishing quadruple obeys $|M_{13} - M_{24}| \le \frac{1}{25}\delta + \frac{1}{4096}\delta < \delta$, so Lemma~\ref{lem:chord-phi}(3) gives $|\Phi(1,3) - \Phi(2,4)| \le 2\delta$. Hence by Lemma~\ref{lem:chord-phi}(2),
+  \[
+    0 \le \widetilde{\mathcal{M}}_{\mathrm{rad}}(p) - \mathcal{M}_{\mathrm{rad}}(p)
+    = \sum (p_1 p_2 p_3 p_4)^{1/2} w\,(\Phi(1,3) - \Phi(2,4))^2
+    \le 4\delta^2 F(p) \ll \rho_0^2 (\log N) V,
+  \]
+  since $F(p) \lesssim E(X_1) \lesssim \log N$ while $\rho_0^2 V \ge \frac{1}{4}\rho_0^4 N^2 \ge \frac{1}{4}$ for $\rho_0 \ge \delta^{1/2}$. Consequently the symmetrized functional obeys the exact same bound
+  \[
+    \mathcal{M}_{\mathrm{rad}}(p) \ge \frac{c}{2}\,\rho_0^2 (\log N)\,V.
+  \]
+\end{enumerate}
+Since the entropy-comparison inequality (Lemma~\ref{lem:entropy-comp}) can absorb the subtracted radial term $\mathcal{M}_{\mathrm{rad}}(p)$ into the variance $V$ only when $\mathcal{M}_{\mathrm{rad}}(p) \le c' V$, the lower bound $\mathcal{M}_{\mathrm{rad}}(p) \ge c \rho_0^2 (\log N) V$ forces $\rho_0 \lesssim (\log N)^{-1/2}$. Therefore the cap-radius threshold $\rho_0 \asymp (\log N)^{-1/2}$ of Proposition~\ref{prop:radial-bootstrap} is sharp for the 3D variational Laplacian, completing the proof of Theorem~\ref{thm:obstructions}(c). \hfill$\square$
+
+\begin{remark}[Supporting Macroscopic Cap Quadrature and Connection to Foschi]\label{rem:foschi-quadrature}
+Beyond the singular latitude ring $S_\theta$, direct Monte Carlo quadrature on the uniform probability measure supported on the macroscopic spherical cap $\{x \in \Sbb^2 : x_3 \ge 1/2\}$ confirms that the negative radial term outweighs the positive tangential reflection terms even for smooth bulk measures. As reported in Control~N3 of Table~\ref{tab:numerics}, the exact 3D reflection identity $K_3 = T_U + T_V - N_M$ holds to $1.909 \times 10^{-11}$, with tangential expectations $\mathrm{mean}(T_U) = +0.04970$ and $\mathrm{mean}(T_V) = +0.04952$ outweighed by the radial subtraction $\mathrm{mean}(-N_M) = -0.14219$, leaving a strictly negative net kernel $\mathrm{mean}(K_3) = -0.04297 < 0$. This macroscopic negativity reflects the non-local geometry of the sphere adjoint restriction operator analyzed by Foschi~\cite{Foschi2015}, where constant functions on the full sphere $\Sbb^2$ are global maximizers of $L^2(\Sbb^2) \to L^4(\R^3)$ precisely because antipodal and macroscopic spherical resonances reinforce rather than cancel.
+\end{remark}
+
+\section{Machine Verification, Dual-Litmus Numerics, and Open Problems}\label{sec:verification}
+
+\subsection{Pure Mathlib4 Lean 4.36.0 Verification Architecture}
+
+The algebraic, geometric, combinatorial, measure-space bootstrapping, and iterative backbone of this paper has been formally verified in Lean~4.36.0 (built solely against Mathlib4, with \texttt{autoImplicit = false}, \texttt{relaxedAutoImplicit = false}, zero custom axioms, zero warnings, and zero \texttt{sorry} placeholders) inside the project \texttt{SphereDecoupling} (7,992 lines across five core modules plus the root axiom-audit module \texttt{SphereDecoupling.lean}, verifying 53 substantive headline theorems via \texttt{\#print axioms} strictly within \texttt{[propext, Classical.choice, Quot.sound]}; elementary algebraic helpers for Theorem~\ref{thm:obstructions}(a)--(b) are intentionally excluded from the audited count):
+\begin{itemize}
+  \item \texttt{EntropyComparison.lean} (1,002 lines): proves compactness of the probability simplex, exact second-derivative formulas for the Shannon entropy (\texttt{laplacian3\_shannonEntropy}), quadratic purity (\texttt{laplacian3\_purity2}), and fourth-order multilinear forms (\texttt{laplacian3\_fourth\_form}), culminating in the 3D variational entropy comparison theorem (\texttt{variational\_entropy\_comparison\_3d} and \texttt{fourth\_form\_entropy\_comparison\_3d}) underlying Lemma~\ref{lem:entropy-comp}.
+  \item \texttt{SphericalGeometry3D.lean} (1,057 lines): formalizes 3D reflections, the spherical polarization bounds (\texttt{spherical\_pol\_hv\_bound}, \texttt{spherical\_pol\_mh\_bound}, \texttt{spherical\_pol\_mv\_bound}), the exact Chord Identity (\texttt{spherical\_chord\_identity\_left}, \texttt{spherical\_chord\_prod\_eq\_phi\_sq}), the algebraic midpoint difference bound (\texttt{spherical\_phi\_diff\_le\_two\_B}), and the unconditional $3\times 3$ Gram operator-norm bound (\texttt{gram\_3x3\_bilinear\_bound}) and thin-rectangle stability estimates (\texttt{thin\_rectangle\_reflection\_bound}, \texttt{tilde\_K\_bound}) underlying Lemmas~\ref{lem:pol-3d}--\ref{lem:thin-rect} and~\ref{lem:chord-phi}.
+  \item \texttt{SlabCounting3D.lean} (1,408 lines): proves the centroid-variance identities (\texttt{centroid\_variance\_identity}, \texttt{variance\_le\_rho\_sq\_N\_sq}), the sharp chord elevation bound $|\hat{d}\cdot e_3| \le \frac{1}{4}$ (\texttt{chord\_e3\_component\_le}), the local orthonormal frame Lipschitz bound (\texttt{localFrame\_properties}, \texttt{spherical\_slab\_lipschitz}), the 3D slice diameter estimate (\texttt{spherical\_slab\_slice\_diam\_le}), all-$D$ slab counting (\texttt{spherical\_slab\_count\_all\_D}, \texttt{spherical\_slab\_weighted\_count\_all\_D}), and quadruple marginalization (\texttt{marginalization\_quadruple\_bound}, \texttt{slab\_I1\_I2\_bounds}) underlying Lemmas~\ref{lem:slab-lip}--\ref{lem:marginal}.
+  \item \texttt{RadialBootstrapTheorem.lean} (2,575 lines): proves the exact convergent central-binomial power series $(1-u)^{-1/2} = \sum_{m=0}^\infty \binom{2m}{m}4^{-m}u^m$ (\texttt{centralBinom\_series\_eq\_rpow}), the separable bilinear $L^2$ bound (\texttt{separable\_mul\_L2\_bound}), the radial self-bootstrap inequality on an arbitrary measure space $(X,\mu)$ under a genuine $L^4(\mu)$ decoupling hypothesis (\texttt{radial\_self\_bootstrap\_bound}, corresponding to Proposition~\ref{prop:radial-bootstrap}), the pointwise cap entropy bound (\texttt{spherical\_cap\_pre\_bootstrap\_entropy}), and the algebraic bootstrap closure (\texttt{spherical\_cap\_self\_bootstrap\_D4\_closure}, \texttt{spherical\_cap\_entropy\_bootstrap\_theorem}) once the supremum inequality \texttt{hD\_sup} over all admissible Schwartz families is supplied.
+  \item \texttt{IterationAndObstructions.lean} (1,853 lines): formalizes constant-$1$ coarse-scale cap inclusion invariance (\texttt{coarse\_cap\_inclusion\_invariant}), the explicit $e^{75}$ crossover bound $S(N) \le \log(1+N)$ (\texttt{stepScale\_le\_log\_one\_add}), the one-step, three-step, $L^*$-product, and full depth-$r$ decoupling recursions (\texttt{iterated\_log\_1step\_polylog}, \texttt{iterated\_log\_3step\_bound}, \texttt{iterated\_log\_Lstar\_product\_bound}, \texttt{iterated\_log\_depth\_r\_eps\_bound}) matching~\eqref{eq:main-iterated}--\eqref{eq:main-depth-r-compact} with the exact manuscript iterated logarithm $\log^{(k+1)}(t) = \log(1+\log^{(k)}(t))$, the step-$2\delta$ parabolic grid embedding, radial error, $\delta$-separation, cap containment for all $A \ge 1$, rectangle bijection, and coprime rotated-rectangle count $\mathcal{N}_M \ge M^4(1+\log M)/300000$ (\texttt{grid\_radial\_error\_bound}, \texttt{grid\_centers\_delta\_separated}, \texttt{grid\_ball\_subset\_cap}, \texttt{grid\_diff\_bijection\_rectangles}, \texttt{grid\_rectangle\_count\_lower\_bound}), and the complete geometric circle-rectangle rigidity and pointwise negativity of Theorem~\ref{thm:obstructions}(c)(i) (\texttt{single\_ring\_nondeg\_rect\_pointwise\_negativity}).
+\end{itemize}
+
+As summarized in Table~\ref{tab:verification}, we maintain an exact audit boundary between Tier~1 and Tier~2 components. The following standard analytic and functional-analytic bridges are proved in Sections~\ref{sec:proof-main}--\ref{sec:obstructions} (Tier~2) and are \emph{not} claimed as Lean-formalized: (i)~Plancherel's theorem and finite measurable Gram disintegration on $\R^3$ (Lemma~\ref{lem:gram-disint}); (ii)~the supremum-closure step taking the supremum over all admissible Schwartz families $\{g_i\}$ to deduce hypothesis \texttt{hD\_sup} of \texttt{spherical\_cap\_entropy\_bootstrap\_theorem} from \texttt{spherical\_cap\_pre\_bootstrap\_entropy}, together with Schwartz mollification $f_{i,n} = \psi_n f_i$ to general $L^4(\R^3)$ functions (Theorem~\ref{thm:cap-entropy}); (iii)~smooth-bump frequency disjointness lifting $\mathcal{N}_M$ to $L^4(\R^3)$ (Theorem~\ref{thm:main-sphere}(b)) and linear affine scaling $Q^{-1/2}$ for ellipsoids (Theorem~\ref{thm:main-sphere}(c)); and (iv)~Gaussian integral evaluation of $I_x(a,b), I_y(a,b)$ and the series positivity $J(a,b) > 0$ (Theorem~\ref{thm:obstructions}(a)), antipodal wave-packet assembly (Theorem~\ref{thm:obstructions}(b)), and the symmetric two-grid radial tightness proof (Theorem~\ref{thm:obstructions}(c)(ii)).
+
+\subsection{Deterministic Dual-Litmus Numerical Verification Suite}
+
+To independently cross-check every quantitative constant, sign, and asymptotic scaling in Sections~\ref{sec:variational}--\ref{sec:obstructions}, we executed the deterministic verification script \texttt{scripts/verify\_sphere\_decoupling.py} (Python~3 standard library and NumPy only, fixed random seeds, typical runtime $< 4\text{ s}$). The suite enforces a dual-litmus protocol: Checks~S1--S5 stress-test the positive geometric and iterative mechanisms (including adversarial thin rectangles and rank-deficient coplanar triples $\det B = 0$), while Negative Controls~N1--N3 independently verify the three obstructions of Theorem~\ref{thm:obstructions}. For Check~S4, Table~\ref{tab:numerics} compares the \emph{bare asymptotic scaling factors} $(\log N)^{1/4}$, $(\log N)^{1/4}(\log^{(2)} N)^{1/4}(\log^{(3)} N)^{3/4}$, and $\exp(\frac{1}{4}(\log^{(2)} N)^2)$---omitting all multiplicative prefactors such as $C_{\mathrm{elem}}(A)$, which depends polynomially on $M_A = (128A+1)^3$---to isolate the collapse of the asymptotic growth rate from super-polylogarithmic to near-sharp logarithmic. Table~\ref{tab:numerics} transcribes the exact live output of the suite verbatim.
+
+\begin{table}[ht]
+\centering
+\caption{Verbatim live outputs of the deterministic dual-litmus verification suite \texttt{scripts/verify\_sphere\_decoupling.py} (positive mechanisms S1--S5 and negative rigidity controls N1--N3; Check~S4 displays bare asymptotic factors with multiplicative prefactors such as $C_{\mathrm{elem}}(A)$ omitted).}
+\label{tab:numerics}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Check & Measured Quantity & Live Output (Theoretical Bound) \\
+\midrule
+S1 & Valid perturbed spherical rectangles tested & $2593$ (random + adversarial thin) \\
+S1 & $\max |h\cdot v|/B$, $\max |m\cdot h|/B$, $\max |m\cdot v|/B$ & $1.8263$ ($\le 2$), $0.2999$, $0.2999$ ($\le 1$) \\
+S1 & $\max |x_i\cdot M_{il} - \frac{1}{2}(x_i\cdot x_l + V)|$ & $6.869\times 10^{-9}$ (exact $= 0$) \\
+S2 & $\max \|S_h - S_d\|_{\op}\, D/B$ & $1.5494$ ($\le 2.0000$) \\
+S2 & $\max \|S_v + S_d + 2\widehat{M}\widehat{M}^T\|_{\op}\, D/B$ & $1.5533$ ($\le 9.5000$) \\
+S2 & $\max \|E_2\|_{\op}/(2s)$; coplanar ($\det B=0$) $\|BB^T-I_3\|_{\op}/s$ & $0.999296$ ($\le 1$); $0.966316$ ($\le 1$) \\
+S2 & $\max |\Phi_{14} - \Phi_{23}|/B$ & $0.1322$ ($\le 2.0000$) \\
+S3 & $\max |dw|/(|ds|+|dt|)$ on $\rho_0 = 0.25$ cap & $0.273540$ ($\le 1.000000$) \\
+S3 & $\max$ 3D slice diameter$/B$ & $8.4966$ ($\le 14.0000 \le 64$) \\
+S4 & $25$-term binomial series error for $N/|M_{il}|$ ($\rho_0=0.25$) & $6.661\times 10^{-16}$ \\
+S4 & $N = 10^6$: bare LB vs.\ bare 3-step factor (ratio) vs.\ bare $\Pbb^2$-iter & $1.928$ vs.\ $2.390$ ($1.24$) vs.\ $5.605$ \\
+S4 & $N = 10^{12}$: bare LB vs.\ bare 3-step factor (ratio) vs.\ bare $\Pbb^2$-iter & $2.293$ vs.\ $3.547$ ($1.55$) vs.\ $15.703$ \\
+S4 & $N = 10^{24}$: bare LB vs.\ bare 3-step factor (ratio) vs.\ bare $\Pbb^2$-iter & $2.727$ vs.\ $4.938$ ($1.81$) vs.\ $55.936$ \\
+S4 & $N = 10^{50}$: bare LB vs.\ bare 3-step factor (ratio) vs.\ bare $\Pbb^2$-iter & $3.276$ vs.\ $6.740$ ($2.06$) vs.\ $279.014$ \\
+S4 & $N = 10^{100}$: bare LB vs.\ bare 3-step factor (ratio) vs.\ bare $\Pbb^2$-iter & $3.895$ vs.\ $8.832$ ($2.27$) vs.\ $1629.831$ \\
+S5 & Grid $M=8$ ($1/\delta=16384$): $\min|x_b-x_{b'}|/\delta$; rad.\ err.\ $/\delta^2$ & $2.000000$ ($\ge 1$); $0.000143$ ($\le 2^{-12}$) \\
+S5 & Grid $M=16$ ($1/\delta=65536$): $N_{\mathrm{rect}}/(M^4(1+\log M))$ & $1.4069$ (rad.\ err.\ $/\delta^2 = 0.000189$) \\
+S5 & Grid $M=24$ ($1/\delta=147456$): $N_{\mathrm{rect}}/(M^4(1+\log M))$ & $1.4100$ (rad.\ err.\ $/\delta^2 = 0.000203$) \\
+S5 & Grid $M=32$ ($1/\delta=262144$): $N_{\mathrm{rect}}/(M^4(1+\log M))$ & $1.4114$ (rad.\ err.\ $/\delta^2 = 0.000214$) \\
+\midrule
+N1 & Balance $|a I_x + b I_y|$ over $a/b \in \{1, 1.2, 1.5, 2, 4, 10\}$ & $\le 2.17\times 10^{-18}$ (exact $= 0$) \\
+N1 & $a/b = 1.2$: $I_x$, $I_y$, and $I_v(\alpha = 4/3) = I_x + \frac{3}{4}I_y$ & $-0.002159$, $+0.002591$, $-0.000216 < 0$ \\
+N1 & $a/b = 2.0$: $I_x$, $I_y$, and $I_v(\alpha = 4/3)$ & $-0.003628$, $+0.007256$, $+0.001814$ \\
+N2 & Antipodal $M=8$ ($N=16384$, $\rho=0.00098$): $L_3/\sigma_3^2$ & $-4.3125 \pm 1.65\times 10^{-5}$ ($E_{B_+}=4.3125$) \\
+N2 & Antipodal $M=12$ ($N=36864$, $\rho=0.00065$): $L_3/\sigma_3^2$ & $-4.8958 \pm 8.30\times 10^{-6}$ ($E_{B_+}=4.8958$) \\
+N2 & Antipodal $M=16$ ($N=65536$, $\rho=0.00049$): $L_3/\sigma_3^2$ & $-5.3076 \pm 5.06\times 10^{-6}$ ($E_{B_+}=5.3076$) \\
+N2 & Antipodal $M=20$ ($N=102400$, $\rho=0.00039$): $L_3/\sigma_3^2$ & $-5.6293 \pm 3.44\times 10^{-6}$ ($E_{B_+}=5.6293$) \\
+N3 & Analytic single-ring identity $K_3 = -2\sin^2\theta < 0$ & Verified to $10^{-14}$ ($\theta \in \{0.1, 0.25, 0.5, 1\}$) \\
+N3 & Uniform cap $z \ge 0.5$: $\max|K_3 - (T_U + T_V - N_M)|$ & $1.909\times 10^{-11}$ \\
+N3 & Uniform cap $z \ge 0.5$: $\mathrm{mean}(T_U)$, $\mathrm{mean}(T_V)$, $\mathrm{mean}(-N_M)$ & $+0.04970$, $+0.04952$, $-0.14219$ \\
+N3 & Uniform cap $z \ge 0.5$: net $\mathrm{mean}(K_3)$ & $-0.04297 < 0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Open Problems}
+
+Our results and rigidity obstructions point to three sharp open problems in endpoint Fourier decoupling.
+
+\begin{enumerate}
+  \item \textbf{Eliminating the iterated-logarithmic gap on $\Sbb^2$.}
+  Theorem~\ref{thm:main-sphere} determines $D_{\Sbb^2}(\delta, A)$ up to a doubly-logarithmic factor $(\log\log(1/\delta))^{1/4 + o(1)}$, leaving open whether the exact sharp endpoint estimate
+  \[
+    D_{\Sbb^2}(\delta, A) \asymp_A \bigl(1 + \log(1/\delta)\bigr)^{1/4}
+  \]
+  holds on the two-sphere, matching the exact paraboloid bound of Lai--Xu~\cite{LaiXu2026} and Oliveira--Ramos~\cite{OliveiraRamos2026}. By Theorem~\ref{thm:obstructions}(c), any proof of the exact $(\log(1/\delta))^{1/4}$ bound without coarse-scale iteration must move beyond the pure 3D coordinate variational Laplacian on caps of radius $\rho_0 \gg (\log(1/\delta))^{-1/2}$, either by coupling the variational flow with an $O(1)$-loss cap-gluing mechanism at scale $\rho_0 = (\log(1/\delta))^{-1/2}$ or by modifying the radial subtraction term $\mathcal{M}_{\mathrm{rad}}$ using higher-order spherical symmetries.
+
+  \item \textbf{Polylogarithmic $\ell^2 L^4$ decoupling for non-umbilic $C^3$ strictly convex surfaces.}
+  For a general compact $C^3$ strictly convex surface $\Sigma \subset \R^3$ with non-constant principal curvature ratio $\kappa_1/\kappa_2$, the best known $\ell^2 L^4$ decoupling constants remain of subpolynomial type $O_\varepsilon(\delta^{-\varepsilon})$~\cite{BourgainDemeter2015,GuthMaldague2026}. Establish a polylogarithmic bound $D_\Sigma(\delta, A) \lesssim_A (1 + \log(1/\delta))^{O(1)}$---and ideally the sharp $(\log(1/\delta))^{1/4}$ growth---for every smooth strictly convex surface in $\R^3$. Theorem~\ref{thm:obstructions}(a) and Remarks~\ref{rem:darboux} and~\ref{rem:darboux-linear} prove that no constant linear coordinate perturbation can yield a non-negative variational Laplacian on a non-umbilic cap; overcoming this obstruction will likely require either a spatially localized, curvature-adapted variational transport that accommodates non-zero additive defect, or an extension of the parabola/paraboloid high-low and broad-narrow methods~\cite{Du2026a,Du2026b,LaiXu2026} to variable second fundamental forms.
+
+  \item \textbf{Near-sharp endpoint decoupling for higher-dimensional spheres $\Sbb^{d-1}$ ($d \ge 4$).}
+  At the Bourgain--Demeter critical exponent $p_c = \frac{2(d+1)}{d-1}$~\cite{BourgainDemeter2015,Demeter2020}, determine the sharp logarithmic growth of the $\ell^2 L^{p_c}$ decoupling constant $D_{2,p_c}(\delta; \Sbb^{d-1})$ for $d \ge 4$ (beginning with the $L^{10/3}$ critical exponent on $\Sbb^3$), and clarify the sharp endpoint behavior of the integer-exponent $L^4$ problem on $\Sbb^{d-1}$ ($d \ge 4$) in connection with classical restriction, Strichartz, and maximal-average estimates~\cite{Bourgain1993,PramanikSeeger2007,Stein1993}. In dimensions $d \ge 4$, $p_c$ is no longer an even integer, so multilinear Plancherel expansions are unavailable; bridging our spherical variational framework with non-integer $L^p$ induction-on-scales or superlevel-set techniques~\cite{Du2026b} remains an appealing challenge.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{Bourgain1993}
+J.~Bourgain,
+\emph{Fourier transform restriction phenomena for certain lattice subsets and applications to nonlinear evolution equations. I. Schr\"odinger equations},
+Geom.\ Funct.\ Anal.\ \textbf{3} (1993), no.~2, 107--156.
+
+\bibitem{BourgainDemeter2015}
+J.~Bourgain and C.~Demeter,
+\emph{The proof of the $\ell^2$ decoupling conjecture},
+Ann.\ of Math.\ (2) \textbf{182} (2015), no.~1, 351--389.
+
+\bibitem{Darboux1896}
+G.~Darboux,
+\emph{Le\c{c}ons sur la th\'eorie g\'en\'erale des surfaces},
+Vol.~IV, Gauthier-Villars, Paris, 1896.
+
+\bibitem{Demeter2020}
+C.~Demeter,
+\emph{Fourier Restriction, Decoupling, and Applications},
+Cambridge Studies in Advanced Mathematics, vol.~184, Cambridge University Press, Cambridge, 2020.
+
+\bibitem{Du2026a}
+J.~Du,
+\emph{Parabola decoupling inequalities with constant loss},
+preprint (2026), arXiv:2612.14426.
+
+\bibitem{Du2026b}
+J.~Du,
+\emph{The sharp logarithmic loss in parabola decoupling},
+preprint (2026), arXiv:2612.33886.
+
+\bibitem{Foschi2015}
+D.~Foschi,
+\emph{Global maximizers for the sphere adjoint Fourier restriction inequality},
+J.\ Funct.\ Anal.\ \textbf{268} (2015), no.~3, 690--702.
+
+\bibitem{GuthMaldague2026}
+L.~Guth, D.~Maldague, and C.~Oh,
+\emph{$\ell^2$ decoupling theorem for surfaces in $\R^3$},
+Anal.\ PDE \textbf{19} (2026), no.~1, 167--202 (arXiv:2403.18431).
+
+\bibitem{LaiXu2026}
+X.~Lai and S.~Xu,
+\emph{Sharp endpoint decoupling for the paraboloid in three dimensions},
+preprint (2026), arXiv:2612.26385.
+
+\bibitem{OliveiraRamos2026}
+I.~Oliveira and J.~Ramos,
+\emph{An elementary proof of sharp $\ell^2$ decoupling for the paraboloid in $\R^3$},
+preprint (2026), arXiv:2612.38022.
+
+\bibitem{PramanikSeeger2007}
+M.~Pramanik and A.~Seeger,
+\emph{$L^p$ regularity of averages over curves and bounds for associated maximal operators},
+Amer.\ J.\ Math.\ \textbf{129} (2007), no.~1, 61--103.
+
+\bibitem{Stein1993}
+E.~M.~Stein,
+\emph{Harmonic Analysis: Real-Variable Methods, Orthogonality, and Oscillatory Integrals},
+Princeton Mathematical Series, vol.~43, Princeton University Press, Princeton, NJ, 1993.
+
+\end{thebibliography}
+
+\end{document}
